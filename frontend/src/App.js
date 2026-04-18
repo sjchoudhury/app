@@ -1,54 +1,61 @@
-import { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+import Landing from "@/pages/Landing";
+import Pricing from "@/pages/Pricing";
+import { Login, Signup } from "@/pages/Auth";
+import Dashboard from "@/pages/Dashboard";
+import BankRecon from "@/pages/BankRecon";
+import GstRecon from "@/pages/GstRecon";
+import PaymentRecon from "@/pages/PaymentRecon";
+import Billing from "@/pages/Billing";
+import BillingSuccess from "@/pages/BillingSuccess";
+import History from "@/pages/History";
+import Team from "@/pages/Team";
+import Profile from "@/pages/Profile";
+import { api, auth } from "@/lib/api";
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
+function RequireAuth({ children }) {
+  const [state, setState] = useState("checking"); // checking|authed|anon
   useEffect(() => {
-    helloWorldApi();
+    if (!auth.token) { setState("anon"); return; }
+    api.get("/auth/me").then(r => { auth.user = r.data; setState("authed"); })
+                       .catch(() => { auth.logout(); setState("anon"); });
   }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
-
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
-  );
+  if (state === "checking") {
+    return <div className="min-h-screen flex items-center justify-center text-slate-400 text-sm">Loading…</div>;
+  }
+  if (state === "anon") return <Navigate to="/login" replace />;
+  return children;
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* Public marketing */}
+        <Route path="/" element={<Landing />} />
+        <Route path="/pricing" element={<Pricing />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+
+        {/* Billing success (public-ish — need token anyway) */}
+        <Route path="/billing/success" element={<RequireAuth><BillingSuccess /></RequireAuth>} />
+
+        {/* Authed app */}
+        <Route path="/app" element={<RequireAuth><Dashboard /></RequireAuth>} />
+        <Route path="/app/bank"    element={<RequireAuth><BankRecon /></RequireAuth>} />
+        <Route path="/app/gst"     element={<RequireAuth><GstRecon /></RequireAuth>} />
+        <Route path="/app/payment" element={<RequireAuth><PaymentRecon /></RequireAuth>} />
+        <Route path="/app/billing" element={<RequireAuth><Billing /></RequireAuth>} />
+        <Route path="/app/history" element={<RequireAuth><History /></RequireAuth>} />
+        <Route path="/app/team"    element={<RequireAuth><Team /></RequireAuth>} />
+        <Route path="/app/profile" element={<RequireAuth><Profile /></RequireAuth>} />
+
+        {/* Catch-all */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
