@@ -324,8 +324,17 @@ async def check_checkout_status(session_id: str, request: Request):
         )
         status = await stripe.get_checkout_status(session_id)
     except Exception as e:
-        logger.exception("Stripe status poll failed")
-        raise HTTPException(502, f"Stripe status error: {e}")
+        # Stripe can return 502-like errors while a session is still open
+        # (not expired, not paid). Return processing so the frontend keeps polling.
+        logger.info(f"Stripe status check pending: {e}")
+        return {
+            "status": "processing",
+            "payment_status": "unpaid",
+            "plan_id": txn["plan_id"],
+            "cycle":   txn["cycle"],
+            "amount":  txn["amount"],
+            "currency": txn["currency"],
+        }
 
     paid     = (status.payment_status == "paid")
     expired  = (status.status == "expired")
