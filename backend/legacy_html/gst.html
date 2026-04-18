@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GST IMS Reconciliation — FinRecon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── LIGHT BASE ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#eef1f6;--surface:#f4f6fb;--card:#ffffff;--card2:#f8fafd;
+  --border:#dde3ee;--border-l:#e4e9f2;--border-hi:#c8d4e4;
+  --t1:#0f172a;--t2:#475569;--t3:#94a3b8;
+  --shadow:0 1px 4px rgba(15,23,42,.07),0 0 0 1px rgba(15,23,42,.03);
+  --shadow-md:0 6px 24px rgba(15,23,42,.1);
+  --shadow-lg:0 16px 48px rgba(15,23,42,.13);
+  /* GST accent */
+  --acc:#16a34a;--acc-l:rgba(22,163,74,.09);--acc-d:#15803d;
+  --acc-glow:rgba(22,163,74,.25);--acc-border:rgba(22,163,74,.28);
+}
+html,body{min-height:100%;background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+
+/* subtle dot grid */
+body::before{content:'';position:fixed;inset:0;
+  background-image:radial-gradient(circle,#b8c8d8 1px,transparent 1px);
+  background-size:28px 28px;opacity:.35;pointer-events:none;z-index:0}
+
+/* soft green glow top */
+body::after{content:'';position:fixed;top:-20%;left:15%;width:70%;height:60%;
+  background:radial-gradient(ellipse,rgba(22,163,74,.04) 0%,transparent 65%);
+  pointer-events:none;z-index:0}
+
+/* NAV */
+header{position:sticky;top:0;z-index:100;
+  background:rgba(238,241,246,.9);
+  backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.hinner{max-width:1160px;margin:0 auto;padding:0 28px;height:54px;
+  display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo-mark{width:32px;height:32px;background:linear-gradient(135deg,var(--acc),var(--acc-d));
+  color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+  box-shadow:0 2px 10px var(--acc-glow)}
+.logo-name{font-size:14px;font-weight:800;color:var(--t1);letter-spacing:-.02em}
+
+
+
+/* HEADER BADGE — inline with logo, right side */
+.nav-badge{
+  display:flex;align-items:center;gap:0;cursor:default;
+  margin-left:auto; /* push to right */
+}
+.cb-dot{
+  width:11px;height:11px;border-radius:50%;flex-shrink:0;
+  background:var(--acc);
+  box-shadow:0 0 0 0 var(--acc);
+  animation:cb-pulse 2s ease-in-out infinite;
+  transition:all .35s cubic-bezier(.34,1.56,.64,1);
+  position:relative;z-index:1;
+}
+@keyframes cb-pulse{
+  0%  {box-shadow:0 0 0 0 var(--acc-glow)}
+  60% {box-shadow:0 0 0 7px rgba(0,0,0,0)}
+  100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+.cb-info{
+  max-width:0;overflow:hidden;opacity:0;white-space:nowrap;
+  transition:max-width .4s cubic-bezier(.34,1.56,.64,1),opacity .3s ease,padding .35s ease;
+  display:flex;flex-direction:column;gap:1px;
+  background:rgba(255,255,255,.96);
+  border:1.5px solid var(--acc-border);
+  border-left:none;
+  border-radius:0 10px 10px 0;
+  padding:0;
+  box-shadow:2px 0 12px rgba(15,23,42,.08);
+  backdrop-filter:blur(10px);
+  margin-left:-5px;
+}
+.nav-badge.has-data .cb-dot{
+  border-radius:50% 0 0 50%;
+  border:1.5px solid var(--acc-border);
+  border-right:none;
+}
+.nav-badge.has-data .cb-info{
+  max-width:260px;opacity:1;
+  padding:5px 13px 5px 10px;
+}
+.cb-name{font-size:11.5px;font-weight:700;color:var(--t1);letter-spacing:-.01em;
+  overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.cb-period{font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:600;
+  color:var(--acc);letter-spacing:.03em;line-height:1.3}
+
+/* PAGE */
+.page{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:32px 28px 100px}
+
+/* HERO */
+.hero{margin-bottom:26px;animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.hero-tag{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:100px;margin-bottom:12px;
+  color:var(--acc);background:var(--acc-l);border:1px solid var(--acc-border)}
+.hero h1{font-size:26px;font-weight:900;letter-spacing:-.04em;color:var(--t1);margin-bottom:5px}
+.hero p{font-size:13.5px;color:var(--t2);max-width:480px;line-height:1.65}
+
+/* UPLOAD */
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;
+  animation:fadeUp .4s .07s ease both;animation-fill-mode:both}
+.upload-zone{border:1.5px dashed var(--border-hi);border-radius:14px;background:var(--card);
+  padding:24px 22px;cursor:pointer;transition:all .28s cubic-bezier(.34,1.56,.64,1);
+  display:flex;flex-direction:column;min-height:180px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow)}
+.upload-zone:hover{transform:translateY(-4px) scale(1.01);border-style:solid;
+  border-color:var(--acc);box-shadow:0 8px 28px rgba(22,163,74,.12)}
+.upload-zone.drag{transform:scale(1.02);border-color:var(--acc);background:rgba(22,163,74,.03)}
+.upload-zone.filled{border-style:solid;border-color:var(--acc-border)}
+.upload-zone input{display:none}
+.uz-num{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;
+  letter-spacing:.18em;color:var(--t3);margin-bottom:12px;text-transform:uppercase}
+.uz-icon{font-size:26px;margin-bottom:10px;display:inline-block;transition:transform .28s}
+.upload-zone:hover .uz-icon{transform:scale(1.22) rotate(-5deg)}
+.uz-title{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:4px}
+.uz-hint{font-size:12px;color:var(--t2);line-height:1.6;margin-bottom:10px;flex:1}
+.uz-tags{display:flex;flex-wrap:wrap;gap:5px}
+.uz-tag{font-family:'JetBrains Mono',monospace;font-size:9px;
+  background:var(--surface);color:var(--t3);
+  border:1px solid var(--border-l);padding:2px 7px;border-radius:4px;transition:all .18s}
+.upload-zone:hover .uz-tag{background:var(--acc-l);border-color:var(--acc-border);color:var(--acc)}
+.uz-fname{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--acc);
+  margin-top:12px;display:none;animation:fadeUp .25s ease both;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uz-fname.show{display:block}
+
+/* BTN RUN */
+.btn-run{border:none;border-radius:10px;padding:11px 28px;font-size:13.5px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,var(--acc),var(--acc-d));color:#fff;
+  box-shadow:0 4px 18px var(--acc-glow);
+  transition:all .22s;font-family:'Inter',sans-serif;letter-spacing:-.01em}
+.btn-run:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(22,163,74,.4)}
+.btn-run:active:not(:disabled){transform:scale(.97)}
+.btn-run:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none!important}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.35);
+  border-top-color:#fff;border-radius:50%;animation:spin .55s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* LOADING */
+.loading-state{display:none;padding:64px 0;text-align:center}
+.spin-big{width:42px;height:42px;border:3px solid var(--border-l);border-top-color:var(--acc);
+  border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 16px;
+  box-shadow:0 0 16px rgba(22,163,74,.15)}
+.load-text{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--acc);
+  animation:blink-t 1.2s ease-in-out infinite}
+@keyframes blink-t{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* SECTION HEAD */
+.sec-head{display:flex;align-items:center;gap:10px;
+  font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;
+  color:var(--t3);letter-spacing:.14em;text-transform:uppercase;margin:24px 0 12px}
+.sec-head::after{content:'';flex:1;height:1px;
+  background:linear-gradient(to right,var(--border-l),transparent)}
+
+/* KPI / SUMMARY CARDS */
+.summary-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+.sum-card{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:16px 15px;cursor:pointer;transition:all .22s cubic-bezier(.34,1.56,.64,1);
+  position:relative;overflow:hidden;border-top:2px solid transparent;box-shadow:var(--shadow)}
+.sum-card:hover{transform:translateY(-4px) scale(1.02);box-shadow:var(--shadow-md)}
+.sum-card.reconciled{border-top-color:#16a34a}
+.sum-card.mismatch{border-top-color:#dc2626}
+.sum-card.missing-ims{border-top-color:#d97706}
+.sum-card.missing-books{border-top-color:#2563eb}
+.sum-card-label{font-family:'JetBrains Mono',monospace;font-size:8px;font-weight:700;
+  color:var(--t3);text-transform:uppercase;letter-spacing:.12em;margin-bottom:9px}
+.sum-card-val{font-size:32px;font-weight:900;letter-spacing:-.04em;line-height:1;margin-bottom:4px;
+  animation:countUp .5s ease both}
+@keyframes countUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.sum-card.reconciled .sum-card-val{color:#16a34a}
+.sum-card.mismatch .sum-card-val{color:#dc2626}
+.sum-card.missing-ims .sum-card-val{color:#d97706}
+.sum-card.missing-books .sum-card-val{color:#2563eb}
+.sum-card-hint{font-size:10px;color:var(--t3)}
+.cf-kpi{flex:1;padding:12px 16px;text-align:center}
+.cf-kpi-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.cf-kpi-val{font-size:20px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.cf-kpi-hint{font-size:9px;color:var(--t3);margin-top:2px}
+
+/* AMT COMPARE */
+.amt-row-card{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:20px 24px;margin-bottom:20px;display:grid;grid-template-columns:1fr 1fr 1fr;
+  gap:24px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.amt-row-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(to right,#16a34a,#2563eb,#7c3aed)}
+.amt-block{text-align:center}
+.amt-block-label{font-family:'JetBrains Mono',monospace;font-size:8.5px;font-weight:700;
+  color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.amt-block-val{font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--t1)}
+.amt-block-val.positive{color:#16a34a}.amt-block-val.negative{color:#dc2626}
+
+/* TABLE */
+.tbl-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:auto;box-shadow:var(--shadow)}
+.rtbl{width:100%;border-collapse:collapse;font-size:12px}
+.rtbl th{background:var(--surface);padding:10px 12px;text-align:left;
+  font-family:'JetBrains Mono',monospace;font-size:8.5px;font-weight:700;color:var(--t3);
+  letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--border-l);white-space:nowrap}
+.rtbl td{padding:10px 12px;border-bottom:1px solid var(--border-l);color:var(--t2);
+  white-space:nowrap;transition:background .1s}
+.rtbl tr:last-child td{border-bottom:none}
+.rtbl tr:hover td{background:#f1f5f9}
+.td-m{font-family:'JetBrains Mono',monospace;font-size:11px}
+.td-r{text-align:right}.td-c{text-align:center}
+.td-w{white-space:normal!important;font-size:11px;min-width:150px}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;
+  font-family:'JetBrains Mono',monospace;font-size:8.5px;font-weight:700;
+  padding:3px 8px;border-radius:100px;white-space:nowrap}
+.badge-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;animation:none}
+.badge.reconciled{background:rgba(22,163,74,.1);color:#15803d;border:1px solid rgba(22,163,74,.25)}
+.badge.reconciled .badge-dot{background:#16a34a}
+.badge.mismatch{background:rgba(220,38,38,.08);color:#dc2626;border:1px solid rgba(220,38,38,.22)}
+.badge.mismatch .badge-dot{background:#dc2626}
+.badge.missing-ims{background:rgba(217,119,6,.1);color:#b45309;border:1px solid rgba(217,119,6,.25)}
+.badge.missing-ims .badge-dot{background:#d97706}
+.badge.missing-books{background:rgba(37,99,235,.08);color:#1d4ed8;border:1px solid rgba(37,99,235,.2)}
+.badge.missing-books .badge-dot{background:#2563eb}
+.badge.date-diff{background:rgba(124,58,237,.08);color:#6d28d9;border:1px solid rgba(124,58,237,.2)}
+.badge.date-diff .badge-dot{background:#7c3aed}
+.badge.neutral{background:var(--surface);color:var(--t3);border:1px solid var(--border-l)}
+.badge.neutral .badge-dot{background:var(--t3)}
+.invoice-no{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--t1)}
+.vendor-name{font-weight:600;color:var(--t1);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
+.amount{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--t1)}
+.action-text{font-size:11px;color:var(--t2);max-width:220px;white-space:normal;display:inline-block}
+
+/* DASH FILTERS */
+.dash-filter-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.filter-input{background:var(--card);border:1.5px solid var(--border);border-radius:9px;
+  padding:8px 12px;font-size:13px;font-family:'Inter',sans-serif;color:var(--t1);
+  outline:none;transition:all .15s;min-width:180px}
+.filter-input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(22,163,74,.1)}
+select.filter-input option{background:var(--card)}
+
+/* DL BTNS */
+.dl-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.btn-dl{background:var(--card);color:var(--t2);border:1px solid var(--border);
+  border-radius:8px;padding:8px 16px;font-size:12px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;gap:6px;transition:all .2s;font-family:'Inter',sans-serif;box-shadow:var(--shadow)}
+.btn-dl:hover{border-color:var(--acc);color:var(--acc);background:var(--acc-l)}
+
+
+
+/* FILTER CARD */
+.filter-card{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:20px 22px;margin-bottom:18px;animation:fadeUp .4s .14s ease both;animation-fill-mode:both;box-shadow:var(--shadow)}
+.filter-title{font-size:12px;font-weight:700;color:var(--t2);margin-bottom:12px;
+  font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.1em}
+.filter-modes{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.mode-btn{font-size:11.5px;font-weight:700;padding:6px 15px;border-radius:100px;
+  border:1px solid var(--border);background:var(--surface);color:var(--t3);
+  cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+.mode-btn.active{background:var(--acc-l);color:var(--acc);border-color:var(--acc-border)}
+.mode-btn:hover:not(.active){border-color:var(--acc-border);color:var(--acc)}
+.filter-note{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);margin-bottom:8px}
+.date-input{background:var(--card);border:1.5px solid var(--border);border-radius:8px;
+  padding:8px 12px;font-size:13px;font-family:'Inter',sans-serif;color:var(--t1);
+  outline:none;transition:all .15s}
+.date-input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(22,163,74,.1)}
+.date-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* ERROR */
+#errorBox{display:none;background:rgba(220,38,38,.07);border:1px solid rgba(220,38,38,.25);
+  color:#dc2626;border-radius:9px;padding:10px 14px;margin-bottom:14px;font-size:13px;font-weight:500}
+#errorBox.show{display:flex;align-items:center;gap:8px}
+
+
+/* PAGINATION */
+.page-row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;
+  border-top:1px solid var(--border-l);background:var(--surface);border-radius:0 0 12px 12px}
+.page-info{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3)}
+.page-btns{display:flex;gap:4px}
+.page-btn{width:28px;height:28px;border:1px solid var(--border);background:var(--card);
+  border-radius:6px;font-size:11px;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;transition:all .15s;font-family:'Inter',sans-serif;font-weight:600;color:var(--t2)}
+.page-btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.page-btn.active{background:var(--acc-l);color:var(--acc);border-color:var(--acc-border)}
+.page-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* RUN ROW */
+.run-row{display:flex;align-items:center;gap:14px;margin-bottom:28px;flex-wrap:wrap;
+  animation:fadeUp .4s .16s ease both;animation-fill-mode:both}
+
+/* FOOTER */
+.footer{position:fixed;bottom:0;left:0;right:0;
+  background:rgba(238,241,246,.95);backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:9px 24px;z-index:99}
+.footer-home{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;
+  color:var(--t3);text-decoration:none;padding:5px 11px;
+  border:1px solid var(--border);border-radius:7px;transition:all .15s}
+.footer-home:hover{color:var(--acc);border-color:var(--acc-border);background:var(--acc-l)}
+.footer-copy{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3)}
+
+.empty-state{padding:48px 24px;text-align:center;color:var(--t3);font-size:13px}
+@media(max-width:768px){.upload-grid{grid-template-columns:1fr}.summary-grid{grid-template-columns:repeat(2,1fr)}.page{padding:20px 14px 90px}.hinner{padding:0 14px}}
+</style>
+<script src="/static/sidebar.js"></script>
+</head>
+<body>
+<header>
+  <div class="hinner">
+    <a href="/" class="logo"><div class="logo-mark">FR</div><div class="logo-name">FinRecon</div></a>
+    <div class="nav-badge" id="cornerBadge">
+      <div class="cb-dot"></div>
+      <div class="cb-info">
+        <span class="cb-name" id="cbName"></span>
+        <span class="cb-period" id="cbPeriod"></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <div class="hero">
+    <div class="hero-tag">📋 Module 01</div>
+    <h1>GST IMS Reconciliation</h1>
+    <p>Match your purchase register against GST portal IMS data. Validate CGST, SGST, IGST and get CA-ready action items.</p>
+  </div>
+
+  <div class="upload-section">
+    <div class="upload-grid">
+      <div class="upload-zone" id="booksBox" onclick="document.getElementById('booksInput').click()"
+        ondragover="event.preventDefault();this.classList.add('drag')"
+        ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event,'books')">
+        <input type="file" id="booksInput" accept=".xlsx,.xls,.csv" onchange="handleFile(this,'books')">
+        <div class="uz-num">01 · Purchase Register</div>
+        <div class="uz-icon">📗</div>
+        <div class="uz-title">ERP Purchase Register</div>
+        <div class="uz-hint">Bills or purchase register from your ERP. Columns: Invoice No, Vendor, GSTIN, Taxable Amount, CGST, SGST, IGST.</div>
+        <div class="uz-tags"><span class="uz-tag">XLSX</span><span class="uz-tag">XLS</span><span class="uz-tag">CSV</span></div>
+        <div class="uz-fname show" id="booksName" style="color:var(--t3)">—</div>
+      </div>
+      <div class="upload-zone" id="imsBox" onclick="document.getElementById('imsInput').click()"
+        ondragover="event.preventDefault();this.classList.add('drag')"
+        ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event,'ims')">
+        <input type="file" id="imsInput" accept=".xlsx,.xls,.csv" onchange="handleFile(this,'ims')">
+        <div class="uz-num">02 · IMS Data</div>
+        <div class="uz-icon">🏛️</div>
+        <div class="uz-title">GST Portal IMS Export</div>
+        <div class="uz-hint">Inward Matching System data downloaded from the GST portal. Contains supplier-wise invoice details.</div>
+        <div class="uz-tags"><span class="uz-tag">XLSX</span><span class="uz-tag">XLS</span><span class="uz-tag">CSV</span></div>
+        <div class="uz-fname show" id="imsName" style="color:var(--t3)">—</div>
+      </div>
+    </div>
+
+    <div class="filter-card">
+      <div class="filter-title">Date Filter</div>
+      <div class="filter-modes">
+        <button class="mode-btn active" id="modeNone" onclick="setFilterMode('none')">All Dates</button>
+        <button class="mode-btn" id="modeMonth" onclick="setFilterMode('month')">By Month</button>
+        <button class="mode-btn" id="modeQuarter" onclick="setFilterMode('quarter')">By Quarter</button>
+        <button class="mode-btn" id="modeHalf" onclick="setFilterMode('half')">Half Year</button>
+        <button class="mode-btn" id="modeRange" onclick="setFilterMode('range')">Date Range</button>
+      </div>
+      <div class="filter-note" id="filterNote">All invoices will be reconciled</div>
+      <div id="monthPicker" style="display:none"><input type="month" id="filterMonth" class="date-input"></div>
+      <div id="quarterPicker" style="display:none;display:none">
+        <select id="filterYear" class="date-input" style="width:auto">
+          <script>for(let y=new Date().getFullYear();y>=2020;y--)document.write(`<option>${y}</option>`);</script>
+        </select>
+        <select id="filterQuarter" class="date-input" style="width:auto;margin-left:8px">
+          <option value="1">Q1 (Apr–Jun)</option>
+          <option value="2">Q2 (Jul–Sep)</option>
+          <option value="3">Q3 (Oct–Dec)</option>
+          <option value="4">Q4 (Jan–Mar)</option>
+        </select>
+      </div>
+      <div id="halfPicker" style="display:none">
+        <select id="filterHalfYear" class="date-input" style="width:auto">
+          <script>for(let y=new Date().getFullYear();y>=2020;y--)document.write(`<option value="${y}-H1">${y} H1 (Apr–Sep)</option><option value="${y}-H2">${y} H2 (Oct–Mar)</option>`);</script>
+        </select>
+      </div>
+      <div id="rangePicker" style="display:none" class="date-row">
+        <input type="date" id="filterFrom" class="date-input">
+        <span style="color:var(--t3);font-size:13px">to</span>
+        <input type="date" id="filterTo" class="date-input">
+      </div>
+    </div>
+
+    <div id="errorBox"></div>
+    <div class="run-row">
+      <button class="btn-run" id="runBtn" disabled onclick="runReconciliation()">⚡ Run Reconciliation</button>
+    </div>
+  </div>
+
+  <div class="loading-state" id="loading">
+    <div class="spin-big"></div>
+    <div class="load-text" id="loadingText">Reading your files...</div>
+  </div>
+
+  <div id="dashboard" style="display:none;animation:fadeUp .4s ease both">
+    <div class="sec-head">Reconciliation Summary</div>
+    <div class="summary-grid">
+      <div class="sum-card reconciled" onclick="filterByStatus('Fully Reconciled')">
+        <div class="sum-card-label">Fully Reconciled</div>
+        <div class="sum-card-val" id="cnt-reconciled">0</div>
+        <div class="sum-card-hint">click to filter ↑</div>
+      </div>
+      <div class="sum-card mismatch" onclick="filterByStatus('GST Amount Mismatch')">
+        <div class="sum-card-label">GST Mismatch</div>
+        <div class="sum-card-val" id="cnt-gst">0</div>
+        <div class="sum-card-hint">click to filter ↑</div>
+      </div>
+      <div class="sum-card mismatch" onclick="filterByStatus('Tax Type Mismatch')">
+        <div class="sum-card-label">Tax Type Mismatch</div>
+        <div class="sum-card-val" id="cnt-tax">0</div>
+        <div class="sum-card-hint">click to filter ↑</div>
+      </div>
+      <div class="sum-card missing-ims" onclick="filterByStatus('Missing in IMS')">
+        <div class="sum-card-label">Missing in IMS</div>
+        <div class="sum-card-val" id="cnt-ims">0</div>
+        <div class="sum-card-hint">click to filter ↑</div>
+      </div>
+      <div class="sum-card missing-books" onclick="filterByStatus('Missing in Books')">
+        <div class="sum-card-label">Missing in Books</div>
+        <div class="sum-card-val" id="cnt-books">0</div>
+        <div class="sum-card-hint">click to filter ↑</div>
+      </div>
+      <div class="sum-card" style="border-left:3px solid #7c3aed;background:linear-gradient(135deg,#faf5ff,#f3e8ff)" onclick="filterByStatus('Cancelled — Credit Note Issued')">
+        <div class="sum-card-label" style="color:#6d28d9">Cancelled (CN)</div>
+        <div class="sum-card-val" id="cnt-cancelled" style="color:#7c3aed">0</div>
+        <div class="sum-card-hint">click to filter ↑</div>
+      </div>
+    </div>
+
+    <!-- Carry-Forward strip — only shown when carry-forward data exists -->
+    <div id="cfStrip" style="display:none;margin-top:12px;background:#fff;border:1.5px solid #dde3ee;border-radius:12px;overflow:hidden;">
+      <div style="background:#1F4E79;padding:8px 18px;display:flex;align-items:center;gap:8px;">
+        <span style="font-size:13px;font-weight:700;color:#fff;letter-spacing:-.01em">📋 Carry-Forward Tracker</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#93c5fd;letter-spacing:.1em;text-transform:uppercase">Prior Period Pending Invoices</span>
+      </div>
+      <div style="display:flex;gap:0;border-top:1px solid #dde3ee;">
+        <div class="cf-kpi" style="border-right:1px solid #dde3ee;">
+          <div class="cf-kpi-label">Total Carry-Forward</div>
+          <div class="cf-kpi-val" id="cf-total" style="color:#1e40af">0</div>
+        </div>
+        <div class="cf-kpi" onclick="filterByStatus('Carry Forward — Now Filed')" style="border-right:1px solid #dde3ee;cursor:pointer;">
+          <div class="cf-kpi-label">Now Filed ✅</div>
+          <div class="cf-kpi-val" id="cf-filed" style="color:#166534">0</div>
+          <div class="cf-kpi-hint">click to filter ↑</div>
+        </div>
+        <div class="cf-kpi" onclick="filterByStatus('Carry Forward — Still Pending')" style="border-right:1px solid #dde3ee;cursor:pointer;">
+          <div class="cf-kpi-label">Still Pending ⏳</div>
+          <div class="cf-kpi-val" id="cf-pending" style="color:#b45309">0</div>
+          <div class="cf-kpi-hint">click to filter ↑</div>
+        </div>
+        <div class="cf-kpi">
+          <div class="cf-kpi-label">ITC at Risk (Carry-Fwd)</div>
+          <div class="cf-kpi-val" id="cf-itc" style="color:#991b1b;font-size:15px">₹0</div>
+        </div>
+      </div>
+    </div>
+    <div class="sec-head">Amount Comparison</div>
+    <div class="amt-row-card">
+      <div class="amt-block"><div class="amt-block-label">ERP Total</div><div class="amt-block-val" id="booksTotal">—</div></div>
+      <div class="amt-block"><div class="amt-block-label">IMS Total</div><div class="amt-block-val" id="imsTotal">—</div></div>
+      <div class="amt-block"><div class="amt-block-label">Net Difference</div><div class="amt-block-val" id="netDiff">—</div></div>
+    </div>
+    <div class="sec-head">Transaction Details</div>
+    <div class="dl-row">
+      <button class="btn-dl" onclick="downloadExcel()">📥 Download Excel</button>
+      <button class="btn-dl" onclick="downloadCSV()">📄 Download CSV</button>
+    </div>
+    <div class="dash-filter-row">
+      <input type="text" class="filter-input" id="searchBox" placeholder="Search invoice or vendor…" oninput="applyFilters()">
+      <select class="filter-input" id="statusFilter" onchange="applyFilters()">
+        <option value="">All Statuses</option>
+        <option value="Fully Reconciled">✅ Fully Reconciled</option>
+        <option value="GST Amount Mismatch">❌ GST Amount Mismatch</option>
+        <option value="Tax Type Mismatch">⚠ Tax Type Mismatch</option>
+        <option value="Missing in IMS">? Missing in IMS</option>
+        <option value="Missing in Books">? Missing in Books</option>
+        <option value="Carry Forward — Now Filed">↩ Carry Forward — Now Filed</option>
+        <option value="Carry Forward — Still Pending">⏳ Carry Forward — Still Pending</option>
+      </select>
+      <select class="filter-input" id="gstFilter" onchange="applyFilters()">
+        <option value="">All GST Status</option>
+        <option value="GST Matched">✅ GST Matched</option>
+        <option value="GST Amount Mismatch">❌ GST Amount Mismatch</option>
+        <option value="Tax Type Mismatch">⚠ Tax Type Mismatch</option>
+      </select>
+    </div>
+    <div class="tbl-wrap">
+      <table class="rtbl">
+        <thead><tr><th>Invoice No</th><th>Vendor</th><th>ERP Amt</th><th>IMS Taxable</th><th>Diff</th><th>Status</th><th>GST Status</th><th>Action Required</th></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="page-row">
+        <div class="page-info" id="pageInfo">—</div>
+        <div class="page-btns" id="pageBtns"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <a href="/" class="footer-home">← Home</a>
+  <div class="footer-copy">© 2026 FinRecon</div>
+  <div style="width:80px"></div>
+</div>
+
+<script>
+const API='/api';
+let booksFile=null,imsFile=null,booksFileSaved=null,imsFileSaved=null;
+let allResults=[],filteredResults=[],currentPage=1;
+const PAGE_SIZE=50;
+
+function handleFile(input,type){
+  const file=input.files[0];if(!file)return;
+  if(type==='books'){booksFile=file;booksFileSaved=file;document.getElementById('booksName').textContent='✓ '+file.name;document.getElementById('booksBox').classList.add('filled');}
+  else{imsFile=file;imsFileSaved=file;document.getElementById('imsName').textContent='✓ '+file.name;document.getElementById('imsBox').classList.add('filled');}
+  
+  checkReady();
+}
+function handleDrop(e,type){e.preventDefault();e.currentTarget.classList.remove('drag-over');const file=e.dataTransfer.files[0];if(!file)return;const dt=new DataTransfer();dt.items.add(file);const inp=document.getElementById(type==='books'?'booksInput':'imsInput');inp.files=dt.files;handleFile(inp,type);}
+function checkReady(){document.getElementById('runBtn').disabled=!(booksFile&&imsFile);}
+function showError(msg){const box=document.getElementById('errorBox');box.textContent='⚠ '+msg;box.classList.add('show');}
+function hideError(){document.getElementById('errorBox').classList.remove('show');}
+
+let filterMode='none';
+function setFilterMode(mode){
+  filterMode=mode;
+  ['none','month','quarter','half','range'].forEach(m=>{
+    const btn=document.getElementById('mode'+m.charAt(0).toUpperCase()+m.slice(1));
+    if(btn)btn.classList.toggle('active',m===mode);
+  });
+  document.getElementById('monthPicker').style.display=mode==='month'?'block':'none';
+  const qp=document.getElementById('quarterPicker');
+  if(qp)qp.style.display=mode==='quarter'?'flex':'none';
+  const hp=document.getElementById('halfPicker');
+  if(hp)hp.style.display=mode==='half'?'block':'none';
+  document.getElementById('rangePicker').style.display=mode==='range'?'flex':'none';
+  const notes={none:'All invoices will be reconciled',month:'Only invoices in the selected month will be reconciled',quarter:'Only invoices in the selected quarter (Indian FY: Apr start)',half:'Only invoices in the selected half-year period',range:'Only invoices within the date range will be reconciled'};
+  document.getElementById('filterNote').textContent=notes[mode]||'';
+}
+
+function getDateFilterParams(){
+  if(filterMode==='month'){
+    const val=document.getElementById('filterMonth').value;
+    if(val){const[y,m]=val.split('-');return{date_from:`${y}-${m}-01`,date_to:`${y}-${m}-${String(new Date(y,m,0).getDate()).padStart(2,'0')}`};}
+  } else if(filterMode==='quarter'){
+    const y=document.getElementById('filterYear')?.value||new Date().getFullYear();
+    const q=parseInt(document.getElementById('filterQuarter')?.value||1);
+    // Indian FY quarters: Q1=Apr-Jun, Q2=Jul-Sep, Q3=Oct-Dec, Q4=Jan-Mar
+    const qMap={1:{m1:4,m2:6},2:{m1:7,m2:9},3:{m1:10,m2:12},4:{m1:1,m2:3}};
+    const {m1,m2}=qMap[q];
+    const yr=q===4?parseInt(y)+1:y;
+    return{date_from:`${q===4?parseInt(y)+1:y}-${String(m1).padStart(2,'0')}-01`,date_to:`${yr}-${String(m2).padStart(2,'0')}-${String(new Date(yr,m2,0).getDate()).padStart(2,'0')}`};
+  } else if(filterMode==='half'){
+    const sel=document.getElementById('filterHalfYear')?.value||'';
+    if(sel){
+      const[y,h]=sel.split('-H');
+      if(h==='1')return{date_from:`${y}-04-01`,date_to:`${y}-09-30`};
+      else{const ny=parseInt(y)+1;return{date_from:`${y}-10-01`,date_to:`${ny}-03-31`};}
+    }
+  } else if(filterMode==='range'){
+    const from=document.getElementById('filterFrom').value;const to=document.getElementById('filterTo').value;
+    if(from&&to)return{date_from:from,date_to:to};
+  }
+  return{};
+}
+
+async function runReconciliation(){
+  hideError();
+  document.getElementById('loading').style.display='block';
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('runBtn').disabled=true;
+  
+  const msgs=['Reading your files...','Mapping columns...','Matching invoices...','Validating GST components...','Finalising report...'];
+  let mi=0;const lt=document.getElementById('loadingText');
+  const interval=setInterval(()=>{lt.textContent=msgs[mi%msgs.length];mi++;},1200);
+  try{
+    const form=new FormData();
+    form.append('books_file',booksFile);form.append('ims_file',imsFile);
+    const dateParams=getDateFilterParams();
+    if(dateParams.date_from)form.append('date_from',dateParams.date_from);
+    if(dateParams.date_to)form.append('date_to',dateParams.date_to);
+    const res=await fetch(`${API}/reconcile`,{method:'POST',body:form});
+    clearInterval(interval);
+    let data;const rawText=await res.text();try{data=JSON.parse(rawText);}catch{data={};}
+    if(!res.ok){showError(data.detail||`Server error ${res.status}. Check backend logs.`);return;}
+    // Badge: company name + period (smart display)
+    const gstName=data.company_name||data.gstin||'';
+    const gstPeriod=data.return_period||data.period||'';
+    const gstLabel=formatPeriodLabel(gstPeriod,dateParams);
+    showCornerBadge(gstName||'GST Reconciliation', gstLabel);
+    const s=data.summary;
+    document.getElementById('cnt-reconciled').textContent=s.status_counts['Fully Reconciled']||0;
+    document.getElementById('cnt-gst').textContent=s.status_counts['GST Amount Mismatch']||0;
+    document.getElementById('cnt-tax').textContent=s.status_counts['Tax Type Mismatch']||0;
+    document.getElementById('cnt-ims').textContent=s.status_counts['Missing in IMS']||0;
+    document.getElementById('cnt-books').textContent=s.status_counts['Missing in Books']||0;
+    // Cancelled invoice pairs
+    document.getElementById('cnt-cancelled').textContent=s.status_counts?.['Cancelled — Credit Note Issued']||0;
+    // Carry-forward stats
+    const cfTotal=s.carry_forward_total||0;
+    document.getElementById('cf-total').textContent=cfTotal;
+    document.getElementById('cf-filed').textContent=s.carry_forward_now_filed||0;
+    document.getElementById('cf-pending').textContent=s.carry_forward_still_pending||0;
+    const fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+    document.getElementById('cf-itc').textContent=fmt(s.carry_forward_itc_pending||0);
+    document.getElementById('cfStrip').style.display=cfTotal>0?'block':'none';
+    document.getElementById('booksTotal').textContent=fmt(s.books_total_value);
+    document.getElementById('imsTotal').textContent=fmt(s.ims_total_value);
+    const diff=(s.books_total_value||0)-(s.ims_total_value||0);
+    const diffEl=document.getElementById('netDiff');
+    diffEl.textContent=(diff>=0?'+':'')+fmt(diff);
+    diffEl.className='amt-block-val '+(Math.abs(diff)<1?'positive':diff>0?'':'negative');
+    allResults=data.results;applyFilters();
+    document.getElementById('dashboard').style.display='block';
+  }catch(e){clearInterval(interval);showError('Request failed: '+(e.message||'Unknown error'));}
+  finally{document.getElementById('loading').style.display='none';document.getElementById('runBtn').disabled=false;}
+}
+
+function applyFilters(){
+  const search=document.getElementById('searchBox').value.toLowerCase();
+  const status=document.getElementById('statusFilter').value;
+  const gst=document.getElementById('gstFilter').value;
+  filteredResults=allResults.filter(r=>{
+    const ms=!search||String(r.Invoice_No||'').toLowerCase().includes(search)||String(r.Vendor_Name||'').toLowerCase().includes(search);
+    const mst=!status||r.Status===status;
+    const mg=!gst||r.GST_Status===gst;
+    return ms&&mst&&mg;
+  });
+  currentPage=1;renderTable();
+}
+function filterByStatus(status){document.getElementById('statusFilter').value=status;applyFilters();document.getElementById('dashboard').scrollIntoView({behavior:'smooth'});}
+
+function getStatusBadge(status){
+  const map={'Fully Reconciled':['reconciled','✓'],'GST Amount Mismatch':['mismatch','≠'],'Tax Type Mismatch':['mismatch','⚠'],'Missing in IMS':['missing-ims','?'],'Missing in Books':['missing-books','?'],'Date Difference':['date-diff','~'],'Carry Forward — Now Filed':['reconciled','↩'],'Carry Forward — Still Pending':['missing-ims','⏳']};
+  const[cls]=map[status]||['neutral','—'];
+  return`<span class="badge ${cls}"><span class="badge-dot"></span>${status||'—'}</span>`;
+}
+function getGSTBadge(status){
+  const map={'GST Matched':'reconciled','GST Amount Mismatch':'mismatch','Tax Type Mismatch':'mismatch','Not Applicable':'neutral'};
+  return`<span class="badge ${map[status]||'neutral'}"><span class="badge-dot"></span>${status||'—'}</span>`;
+}
+function fmtAmt(n){if(n===null||n===undefined||n===0)return'<span style="color:var(--t3)">—</span>';return'<span class="amount">'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span>';}
+function fmtDiff(n){if(n===null||n===undefined)return'<span style="color:var(--t3)">—</span>';const val=Number(n);if(Math.abs(val)<0.01)return`<span style="color:#16a34a;font-family:'JetBrains Mono',monospace">0.00</span>`;const color=val>0?'#d97706':'#dc2626';return`<span style="color:${color};font-family:'JetBrains Mono',monospace;font-size:12px">${val>0?'+':''}${val.toFixed(2)}</span>`;}
+
+function renderTable(){
+  const tbody=document.getElementById('tableBody');
+  const start=(currentPage-1)*PAGE_SIZE;const page=filteredResults.slice(start,start+PAGE_SIZE);
+  if(filteredResults.length===0){tbody.innerHTML='<tr><td colspan="8" style="padding:48px 24px;text-align:center;color:var(--t3)">No records match your filters</td></tr>';document.getElementById('pageInfo').textContent='0 records';document.getElementById('pageBtns').innerHTML='';return;}
+  tbody.innerHTML=page.map(r=>`<tr>
+    <td><span class="invoice-no">${r.Invoice_No||'—'}</span></td>
+    <td><span class="vendor-name" title="${r.Vendor_Name||''}">${r.Vendor_Name||'—'}</span></td>
+    <td>${fmtAmt(r.Books_Amount)}</td>
+    <td>${fmtAmt(r.IMS_Taxable_Value)}</td>
+    <td>${fmtDiff(r.Amount_Diff)}</td>
+    <td>${getStatusBadge(r.Status)}</td>
+    <td>${getGSTBadge(r.GST_Status)}</td>
+    <td><span class="action-text">${r.Action_Required||'—'}</span></td>
+  </tr>`).join('');
+  const total=filteredResults.length;const totalPages=Math.ceil(total/PAGE_SIZE);
+  document.getElementById('pageInfo').textContent=`Showing ${start+1}–${Math.min(start+PAGE_SIZE,total)} of ${total} records`;
+  const pb=document.getElementById('pageBtns');pb.innerHTML='';
+  const prev=document.createElement('button');prev.className='page-btn';prev.textContent='←';prev.disabled=currentPage===1;prev.onclick=()=>{currentPage--;renderTable();};pb.appendChild(prev);
+  const maxBtns=5;let sp=Math.max(1,currentPage-2);let ep=Math.min(totalPages,sp+maxBtns-1);
+  for(let i=sp;i<=ep;i++){const btn=document.createElement('button');btn.className='page-btn'+(i===currentPage?' active':'');btn.textContent=i;btn.onclick=((pg)=>()=>{currentPage=pg;renderTable();})(i);pb.appendChild(btn);}
+  const next=document.createElement('button');next.className='page-btn';next.textContent='→';next.disabled=currentPage===totalPages;next.onclick=()=>{currentPage++;renderTable();};pb.appendChild(next);
+}
+
+async function downloadExcel(){if(!booksFileSaved||!imsFileSaved)return;const form=new FormData();form.append('books_file',booksFileSaved);form.append('ims_file',imsFileSaved);try{const dp=getDateFilterParams();if(dp.date_from)form.append('date_from',dp.date_from);if(dp.date_to)form.append('date_to',dp.date_to);const res=await fetch(`${API}/reconcile/download-excel`,{method:'POST',body:form});if(!res.ok){showError('Failed to generate Excel report');return;}const blob=await res.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='GST_Reconciliation.xlsx';a.click();URL.revokeObjectURL(url);}catch(e){showError('Could not connect to backend');}}
+async function downloadCSV(){if(!booksFileSaved||!imsFileSaved)return;const form=new FormData();form.append('books_file',booksFileSaved);form.append('ims_file',imsFileSaved);try{const res=await fetch(`${API}/reconcile/download-csv`,{method:'POST',body:form});if(!res.ok){showError('Failed to generate CSV');return;}const blob=await res.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='GST_Reconciliation.csv';a.click();URL.revokeObjectURL(url);}catch(e){showError('Could not connect to backend');}}
+
+
+function showCornerBadge(name, period){
+  document.getElementById('cbName').textContent=name;
+  document.getElementById('cbPeriod').textContent=period;
+  document.getElementById('cornerBadge').classList.add('has-data');
+}
+function formatPeriodLabel(apiPeriod, dateParams){
+  // If API returns a descriptive period string use it, otherwise derive from filter
+  if(apiPeriod && !/^\d{4}-\d{2}/.test(apiPeriod)) return apiPeriod; // already human-readable
+  if(filterMode==='month'){
+    const val=document.getElementById('filterMonth').value;
+    if(val){const[y,m]=val.split('-');const mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(m)-1];return mn+' '+y;}
+  } else if(filterMode==='quarter'){
+    const y=document.getElementById('filterYear')?.value||'';
+    const q=document.getElementById('filterQuarter')?.value||'';
+    const ql={1:'Q1 (Apr–Jun)',2:'Q2 (Jul–Sep)',3:'Q3 (Oct–Dec)',4:'Q4 (Jan–Mar)'};
+    return(ql[q]||'Q'+q)+(y?' FY'+y:'');
+  } else if(filterMode==='half'){
+    const sel=document.getElementById('filterHalfYear')?.value||'';
+    if(sel){const[y,h]=sel.split('-H');return(h==='1'?'H1 Apr–Sep ':' H2 Oct–Mar ')+y;}
+  } else if(filterMode==='range'){
+    const from=document.getElementById('filterFrom').value;
+    const to=document.getElementById('filterTo').value;
+    if(from&&to){
+      const f=new Date(from),t=new Date(to);
+      const diffDays=Math.round((t-f)/(1000*60*60*24));
+      if(diffDays>=360) return 'FY '+from.slice(0,4)+'–'+to.slice(0,4);
+      if(diffDays>=175) return 'Half Year';
+      if(diffDays>=85) return 'Quarter';
+      return from+' – '+to;
+    }
+  }
+  return apiPeriod||'';
+}
+
+function startHeartbeat(){setInterval(()=>{fetch(`${API}/heartbeat`,{method:'POST'}).catch(()=>{});},5000);}
+startHeartbeat();
+
+// ── Idle session timeout (30 min sliding window) ─────────────────────────────
+(function(){
+  let _t=null;
+  const IDLE=30*60*1000;
+  function reset(){
+    clearTimeout(_t);
+    _t=setTimeout(()=>{
+      if(confirm('Your session will expire due to inactivity. Click OK to stay logged in.')){
+        fetch('/api/auth/me').catch(()=>{});reset();
+      }else{
+        fetch('/api/auth/logout',{method:'POST'}).finally(()=>{window.location.href='/login';});
+      }
+    },IDLE-60000);
+  }
+  ['click','keydown','mousemove','touchstart'].forEach(e=>document.addEventListener(e,reset,{passive:true}));
+  reset();
+})();
+</script>
+</body>
+</html>

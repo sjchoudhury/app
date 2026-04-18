@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinRecon — Financial Reconciliation Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#e8edf5;--surface:#f2f5fa;--white:#ffffff;--border:#dde3ee;--border2:#c8d0e0;
+  --t1:#0f172a;--t2:#475569;--t3:#94a3b8;
+  --green:#16a34a;--green-l:#dcfce7;--green-m:#22c55e;
+  --blue:#2563eb;--blue-l:#dbeafe;
+  --purple:#7c3aed;--purple-l:#ede9fe;
+  --red:#dc2626;--red-l:#fee2e2;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,.08);
+  --shadow-lg:0 20px 48px rgba(0,0,0,.1);
+}
+html,body{min-height:100%;background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,#c8d4e0 1px,transparent 1px);background-size:28px 28px;opacity:.4;pointer-events:none;z-index:0}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:var(--white);border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
+.nav-inner{max-width:1100px;margin:0 auto;padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:36px;height:36px;background:var(--green);color:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;letter-spacing:-.02em}
+.logo-wrap{display:flex;flex-direction:column;gap:1px}
+.logo-name{font-size:16px;font-weight:800;color:var(--t1);letter-spacing:-.025em;line-height:1}
+.logo-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+.nav-badge{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);background:var(--bg);border:1px solid var(--border);padding:5px 12px;border-radius:100px;letter-spacing:.08em}
+
+/* PAGE */
+.page{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:64px 32px 100px}
+
+/* HERO */
+.hero{text-align:center;max-width:680px;margin:0 auto 56px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);background:var(--green-l);border:1px solid #bbf7d0;padding:6px 14px;border-radius:100px;margin-bottom:28px}
+.hero-badge-dot{width:7px;height:7px;background:var(--green-m);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero-title{font-size:clamp(44px,6vw,76px);font-weight:900;letter-spacing:-.04em;line-height:1;color:var(--t1);margin-bottom:6px}
+.hero-accent{font-size:clamp(44px,6vw,76px);font-weight:900;letter-spacing:-.04em;line-height:1;color:var(--green);margin-bottom:28px;display:block;position:relative}
+.hero-accent::after{content:'';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:120px;height:4px;background:var(--green-m);border-radius:2px}
+.hero-sub{font-size:17px;color:var(--t2);line-height:1.7;font-weight:400;max-width:500px;margin:0 auto}
+
+/* STATS */
+.stats{display:flex;background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(15,23,42,.08);margin-bottom:56px}
+.stat{flex:1;padding:20px 24px;text-align:center;border-right:1px solid var(--border);transition:background .2s;cursor:default}
+.stat:last-child{border-right:none}
+.stat:hover{background:#f8fafc}
+.stat-num{font-size:28px;font-weight:900;letter-spacing:-.04em;color:var(--t1);margin-bottom:3px}
+.stat-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:28px}
+.card{background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:28px 26px;box-shadow:0 1px 4px rgba(15,23,42,.08),0 0 0 1px rgba(15,23,42,.04);text-decoration:none;color:inherit;display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,border-color .2s;cursor:pointer}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;transform:scaleX(0);transition:transform .3s ease;transform-origin:left}
+.card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+.card-gst:hover{border-color:rgba(22,163,74,.4)}
+.card-bank:hover{border-color:rgba(37,99,235,.4)}
+.card-pay:hover{border-color:rgba(124,58,237,.4)}
+.card:hover::before{transform:scaleX(1)}
+.card-gst::before{background:var(--green-m)}
+.card-bank::before{background:var(--blue)}
+.card-pay::before{background:var(--purple)}
+
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.card-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.card-gst .card-icon{background:var(--green-l)}
+.card-bank .card-icon{background:var(--blue-l)}
+.card-pay .card-icon{background:var(--purple-l)}
+.card-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);background:var(--bg);border:1px solid var(--border);padding:3px 8px;border-radius:6px}
+
+.card-title{font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--t1);margin-bottom:8px}
+.card-desc{font-size:13px;color:var(--t2);line-height:1.65;margin-bottom:18px;flex:1}
+
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.04em;padding:3px 8px;border-radius:100px;border:1px solid transparent;white-space:nowrap}
+.pill::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.p-green{background:var(--green-l);color:var(--green);border-color:#bbf7d0}.p-green::before{background:var(--green-m)}
+.p-red{background:var(--red-l);color:var(--red);border-color:#fecaca}.p-red::before{background:var(--red)}
+.p-grey{background:var(--bg);color:var(--t2);border-color:var(--border)}.p-grey::before{background:var(--t3)}
+
+.card-cta{display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--border)}
+.cta-label{font-size:13px;font-weight:600}
+.card-gst .cta-label{color:var(--green)}
+.card-bank .cta-label{color:var(--blue)}
+.card-pay .cta-label{color:var(--purple)}
+.cta-arrow{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform .2s}
+.card:hover .cta-arrow{transform:translateX(5px)}
+.card-gst .cta-arrow{background:var(--green-l);color:var(--green)}
+.card-bank .cta-arrow{background:var(--blue-l);color:var(--blue)}
+.card-pay .cta-arrow{background:var(--purple-l);color:var(--purple)}
+
+/* BOTTOM STRIP */
+.strip{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow)}
+.strip-left{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase}
+.strip-dot{width:7px;height:7px;background:var(--green-m);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+.strip-right{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3)}
+
+/* FOOTER */
+.footer{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-top:1px solid var(--border);text-align:center;padding:10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);letter-spacing:.06em;z-index:99}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.hero{animation:fadeUp .45s ease both}
+.stats{animation:fadeUp .45s .08s ease both}
+.cards{animation:fadeUp .45s .16s ease both}
+.strip{animation:fadeUp .45s .24s ease both}
+
+@media(max-width:768px){.cards{grid-template-columns:1fr}.stats{flex-direction:column}.stat{border-right:none;border-bottom:1px solid var(--border)}.stat:last-child{border-bottom:none}.page{padding:40px 16px 80px}.nav-inner{padding:0 16px}}
+
+/* Glass + depth enhancements */
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,#c8d4e0 1px,transparent 1px);background-size:28px 28px;opacity:.4;pointer-events:none;z-index:0!important}
+.card,.upload-box,.result-card,.summary-card,.stat-card{backdrop-filter:blur(8px);background:rgba(255,255,255,.88)!important}
+.card:hover{background:rgba(255,255,255,.97)!important}
+@keyframes slideInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.card{animation:slideInUp .4s ease both}
+.card:nth-child(2){animation-delay:.07s}
+.card:nth-child(3){animation-delay:.14s}
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <div class="logo-mark">FR</div>
+      <div class="logo-wrap">
+        <div class="logo-name">FinRecon</div>
+        <div class="logo-sub">FinRecon</div>
+      </div>
+    </a>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="nav-badge" id="navBadge">LOCAL · SECURE · PRIVATE</div>
+      <a href="/dashboard" id="navDash" style="display:none;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--green);background:var(--green-l);border:1px solid #bbf7d0;padding:5px 12px;border-radius:100px;text-decoration:none;font-weight:600">Dashboard →</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="hero">
+    <div class="hero-badge"><span class="hero-badge-dot"></span>Financial Reconciliation Suite</div>
+    <div class="hero-title">Every rupee,</div>
+    <span class="hero-accent">accounted for.</span>
+    <p class="hero-sub">GST compliance, bank reconciliation and payment gateway matching — all in one place. Built for your CA workflow.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">Recon Tools</div></div>
+    <div class="stat"><div class="stat-num">4</div><div class="stat-label">Gateways</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Offline</div></div>
+    <div class="stat"><div class="stat-num">0</div><div class="stat-label">Data Shared</div></div>
+  </div>
+
+  <div class="cards">
+
+    <a href="/gst" class="card card-gst">
+      <div class="card-top">
+        <div class="card-icon">📋</div>
+        <div class="card-num">01</div>
+      </div>
+      <div class="card-title">GST IMS Reconciliation</div>
+      <div class="card-desc">Match your purchase register against GST portal IMS data. Validate CGST, SGST, IGST and get CA-ready action items.</div>
+      <div class="pill-row">
+        <span class="pill p-green">Matched</span>
+        <span class="pill p-red">ITC at Risk</span>
+        <span class="pill p-grey">QRMP</span>
+        <span class="pill p-grey">Vendor Analysis</span>
+      </div>
+      <div class="card-cta">
+        <span class="cta-label">Open GST Tool</span>
+        <div class="cta-arrow">→</div>
+      </div>
+    </a>
+
+    <a href="/bank" class="card card-bank">
+      <div class="card-top">
+        <div class="card-icon">🏦</div>
+        <div class="card-num">02</div>
+      </div>
+      <div class="card-title">Bank Reconciliation</div>
+      <div class="card-desc">Match your bank statement against your ERP account ledger. Identify unmatched entries and reconcile deposits and withdrawals.</div>
+      <div class="pill-row">
+        <span class="pill p-green">Matched</span>
+        <span class="pill p-red">Unmatched</span>
+        <span class="pill p-grey">PDF + Excel</span>
+        <span class="pill p-grey">Smart Match</span>
+      </div>
+      <div class="card-cta">
+        <span class="cta-label">Open Bank Tool</span>
+        <div class="cta-arrow">→</div>
+      </div>
+    </a>
+
+    <a href="/payment" class="card card-pay">
+      <div class="card-top">
+        <div class="card-icon">💳</div>
+        <div class="card-num">03</div>
+      </div>
+      <div class="card-title">Payment Gateway Recon</div>
+      <div class="card-desc">PhonePe, Cashfree, Stripe, Zoho Payments vs Zoho Books. Currency-wise invoice matching and payout reconciliation.</div>
+      <div class="pill-row">
+        <span class="pill p-green">Reconciled</span>
+        <span class="pill p-red">Gap Found</span>
+        <span class="pill p-grey">4 Gateways</span>
+        <span class="pill p-grey">Multi-Currency</span>
+      </div>
+      <div class="card-cta">
+        <span class="cta-label">Open Payment Tool</span>
+        <div class="cta-arrow">→</div>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="strip">
+    <div class="strip-left"><div class="strip-dot"></div>System running locally · No data leaves your machine</div>
+    <div class="strip-right">v2.1 · FinRecon</div>
+  </div>
+
+</div>
+
+<div class="footer">© 2026 FinRecon &nbsp;·&nbsp; Proprietary &amp; Confidential</div>
+
+
+<script>
+fetch('/api/auth/me').then(r=>{if(r.ok){
+  document.getElementById('navDash').style.display='inline-flex';
+}}).catch(()=>{});
+</script>
+
+</body>
+</html>

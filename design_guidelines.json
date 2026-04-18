@@ -1,0 +1,136 @@
+{
+  "theme": "light",
+  "archetype": "4_swiss_high_contrast",
+  "archetype_flavor": "High-Contrast Ledger (Editorial Fintech)",
+  "vibe": "Objective, precise, functional, authoritative, trust-inspiring",
+  "colors": {
+    "background": "#FBFBF9",
+    "surface": "#FFFFFF",
+    "primary": "#064E3B",
+    "primary_hover": "#047857",
+    "text_primary": "#0F172A",
+    "text_secondary": "#64748B",
+    "border": "#E2E8F0",
+    "success": {
+      "bg": "#D1FAE5",
+      "text": "#065F46",
+      "border": "#10B981"
+    },
+    "danger": {
+      "bg": "#FEE2E2",
+      "text": "#991B1B",
+      "border": "#EF4444"
+    },
+    "warning": {
+      "bg": "#FEF3C7",
+      "text": "#92400E",
+      "border": "#F59E0B"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "General Sans",
+      "body": "Satoshi",
+      "mono": "IBM Plex Mono",
+      "fallback": "sans-serif"
+    },
+    "rules": {
+      "h1": "text-5xl lg:text-6xl font-semibold tracking-tighter text-[#0F172A]",
+      "h2": "text-3xl lg:text-4xl font-semibold tracking-tight text-[#0F172A]",
+      "h3": "text-xl sm:text-2xl font-medium tracking-tight text-[#0F172A]",
+      "body": "text-base font-normal leading-relaxed text-[#64748B]",
+      "data_numbers": "font-mono text-sm tracking-tight text-[#0F172A]"
+    }
+  },
+  "spacing_and_layout": {
+    "container": "max-w-7xl mx-auto px-6 sm:px-8 lg:px-12",
+    "section_gap": "py-24 md:py-32",
+    "grid_system": "bento-box style for dashboards, dense and structural",
+    "borders": "1px solid #E2E8F0, sharp or max 4px radius (rounded-sm)",
+    "shadows": "shadow-sm only, no large diffuse shadows. Emphasize borders."
+  },
+  "motion_guidelines": {
+    "global": "Subtle, professional, fast.",
+    "hover": "background-color shift, border darkening. No bouncy scaling.",
+    "page_transitions": "fade-in 0.2s ease-out."
+  },
+  "component_patterns": {
+    "kpi_cards": "White surface, 1px border-slate-200, sharp corners (rounded-sm). H4 label in secondary text, Value in IBM Plex Mono text-3xl. Small status chip (matched/unmatched) aligned right.",
+    "data_table_rows": "Dense layout (py-2 px-3). Monospaced font for all numerical columns. Right-aligned amounts. Hover row bg-slate-50. Status chips inline.",
+    "status_chips": "rounded-full, border, text-xs font-medium px-2.5 py-0.5. Green for Match, Red for Mismatch/Risk.",
+    "upload_dropzones": "border-2 border-dashed border-slate-300 bg-slate-50/50 flex flex-col items-center justify-center p-12 hover:bg-slate-50 transition-colors. Center icon in Deep Emerald.",
+    "pricing_cards": "Flat cards, primary tier gets 2px Deep Emerald border and soft emerald background tint. Other tiers 1px slate border.",
+    "buttons": "Primary: bg-[#064E3B] text-white rounded-sm hover:bg-[#047857]. Secondary: bg-white text-[#0F172A] border border-slate-200 hover:bg-slate-50."
+  },
+  "images": {
+    "hero_background": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/fd4396cc-fc93-4a50-8865-e5c5a2d42aa0/images/61c380957754afadf6ce69794dd38d25eec28f21143c55c8663d03f917b5b093.png",
+      "description": "Minimalist abstract hero background, intersecting fine ledger lines"
+    },
+    "dashboard_abstract": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/fd4396cc-fc93-4a50-8865-e5c5a2d42aa0/images/f507202a7099fb27de999b609cbb7bb4c4a223d39de0a579bba739083b54fba4.png",
+      "description": "Abstract floating UI dashboard elements, high precision"
+    },
+    "auditor_desk": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/fd4396cc-fc93-4a50-8865-e5c5a2d42aa0/images/e08ef8afb9bec2a49b3aaef93ba4222e990f50c0d2d30c6df5a9acdc35b78959.png",
+      "description": "Macro shot of auditor desk with cream paper and pen, professional finance tone"
+    },
+    "accounting_team_1": {
+      "url": "https://images.unsplash.com/photo-1762427354051-a9bdb181ae3b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwxfHxhY2NvdW50aW50aW5nJTIwb2ZmaWNlJTIwcHJvZmVzc2lvbmFsfGVufDB8fHx8MTc3NjUzNzEyM3ww&ixlib=rb-4.1.0&q=85",
+      "description": "Desk with calculator, charts, and binders"
+    },
+    "accounting_team_2": {
+      "url": "https://images.unsplash.com/photo-1775163024488-e88e4a71179f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwyfHxhY2NvdW50aW50aW5nJTIwb2ZmaWNlJTIwcHJvZmVzc2lvbmFsfGVufDB8fHx8MTc3NjUzNzEyM3ww&ixlib=rb-4.1.0&q=85",
+      "description": "Two people reviewing documents at a table"
+    },
+    "financial_data": {
+      "url": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDZ8MHwxfHNlYXJjaHwxfHxmaW5hbmNpYWwlMjBkYXRhJTIwc3ByZWFkc2hlZXR8ZW58MHx8fHwxNzc2NTM3MTIzfDA&ixlib=rb-4.1.0&q=85",
+      "description": "graphs of performance analytics on a laptop screen"
+    }
+  },
+  "pages": {
+    "landing": {
+      "sections": [
+        "Hero: Deep emerald text on Ledger Cream, abstract lines background, bold value proposition, 'Start Trial' & 'View Pricing' CTAs.",
+        "Trust Bar: 'Trusted by CA firms across India' - minimal typography-based logos.",
+        "Modules Bento: 3 key features (Bank Recon, GSTR2B Recon, Payment Gateway Recon) showcased in precision grid cards with IBM Plex Mono data snippets.",
+        "ROI Calculator Section: Clean, structural dark emerald section with slider inputs and large monospaced savings numbers.",
+        "Testimonials: Using accounting team imagery, structured like professional endorsements/audit opinions.",
+        "CTA to Pricing: Clean, white box over cream background, final push."
+      ]
+    },
+    "pricing": {
+      "tiers": [
+        "Starter ₹1,499/mo (Basic volume)",
+        "Professional ₹3,999/mo (Popular, Deep Emerald highlight)",
+        "CA Firm ₹9,999/mo (Unlimited clients)"
+      ],
+      "toggles": "Monthly/Annual toggle switch."
+    },
+    "dashboard": {
+      "layout": "Grid Cols 1 md:3 lg:4. Tight gaps (gap-4 or 6). White cards on off-white background.",
+      "kpis": "Match Rate %, Unmatched Count, Amount at Risk (INR).",
+      "modules": "Bank Recon, GSTR2B Recon, Payment Recon.",
+      "data_view": "Tables use font-mono for figures. Use border-collapse and dense padding."
+    }
+  },
+  "testing_attributes": {
+    "rule": "All interactive elements MUST have data-testid. Format: kebab-case, role-based.",
+    "examples": [
+      "hero-cta-button",
+      "pricing-tier-pro-button",
+      "dashboard-upload-dropzone",
+      "bank-recon-tab"
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Use General Sans for headings and Satoshi for body text. Install if necessary. Include fonts in the main CSS file using Google Fonts or Fontshare imports.",
+    "CRITICAL: Use IBM Plex Mono for ALL numeric data, tables, and KPI values to simulate Bloomberg terminal precision.",
+    "Avoid large shadows. Stick to sharp 1px borders (border-slate-200) and flat white surfaces on the #FBFBF9 background.",
+    "Theme is strictly LIGHT. Do not use generic purple/blue fintech gradients. Stick to the Ledger Cream, Ink Black, and Emerald palette.",
+    "In Dashboard, ensure tables are dense, borders are crisp, and numbers are right-aligned.",
+    "Implement Shadcn UI for complex components, customized to match the flat/border-heavy style. Override default roundings with rounded-sm.",
+    "All SVGs and icons should use Phosphor Icons or Lucide (regular or thin weight) to match the editorial feel.",
+    "Replace any missing sponsor/client logos with clean typographical text using General Sans uppercase, do not use placeholder images."
+  ]
+}

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clients — FinRecon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="/static/sidebar.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#e8edf5;--surface:#f2f5fa;--white:#ffffff;--border:#dde3ee;--border2:#c8d0e0;
+  --t1:#0f172a;--t2:#475569;--t3:#94a3b8;
+  --green:#16a34a;--green-l:#dcfce7;--green-m:#22c55e;
+  --blue:#2563eb;--blue-l:#dbeafe;
+  --purple:#7c3aed;--purple-l:#ede9fe;
+  --red:#dc2626;--red-l:#fee2e2;
+  --amber:#d97706;--amber-l:#fef3c7;
+  --shadow:0 1px 3px rgba(0,0,0,.07);
+  --shadow-md:0 4px 20px rgba(0,0,0,.08);
+}
+html,body{min-height:100%;background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,#c8d4e0 1px,transparent 1px);background-size:28px 28px;opacity:.35;pointer-events:none;z-index:0}
+
+/* PAGE */
+.page{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:32px 32px 80px}
+
+/* PAGE HEADER */
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;gap:16px;flex-wrap:wrap}
+.page-title{font-size:26px;font-weight:900;letter-spacing:-.04em;color:var(--t1);margin-bottom:3px}
+.page-sub{font-size:13px;color:var(--t3)}
+.btn-primary{display:inline-flex;align-items:center;gap:7px;background:var(--green);color:#fff;border:none;border-radius:9px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+.btn-primary:hover{background:#15803d;transform:translateY(-1px);box-shadow:0 4px 14px rgba(22,163,74,.28)}
+.btn-secondary{display:inline-flex;align-items:center;gap:6px;background:var(--white);color:var(--t2);border:1px solid var(--border2);border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;text-decoration:none}
+.btn-secondary:hover{background:var(--bg);color:var(--t1)}
+
+/* STATS STRIP */
+.stats-strip{display:flex;background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:24px}
+.stat-item{flex:1;padding:16px 20px;border-right:1px solid var(--border);text-align:center}
+.stat-item:last-child{border-right:none}
+.stat-num{font-size:24px;font-weight:900;letter-spacing:-.04em;color:var(--t1);margin-bottom:2px}
+.stat-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+
+/* SEARCH / FILTER */
+.filter-row{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.search-box{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--white);border:1.5px solid var(--border2);border-radius:9px;padding:0 12px;transition:border-color .15s}
+.search-box:focus-within{border-color:var(--green)}
+.search-icon{color:var(--t3);font-size:14px;flex-shrink:0}
+.search-box input{width:100%;border:none;outline:none;font-size:13px;font-family:'Inter',sans-serif;padding:10px 0;background:transparent;color:var(--t1)}
+.search-box input::placeholder{color:var(--t3)}
+select.filter-select{background:var(--white);border:1.5px solid var(--border2);border-radius:9px;padding:10px 14px;font-size:13px;font-family:'Inter',sans-serif;color:var(--t2);outline:none;cursor:pointer}
+select.filter-select:focus{border-color:var(--green)}
+
+/* CLIENT GRID */
+.clients-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.client-card{background:var(--white);border:1.5px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow);transition:all .2s cubic-bezier(.34,1.56,.64,1);cursor:pointer;position:relative;overflow:hidden}
+.client-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0;background:var(--card-accent,var(--border));transition:background .2s}
+.client-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:#bfcfe0}
+.client-card.inactive{opacity:.55}
+
+.cc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.cc-avatar{width:40px;height:40px;border-radius:10px;background:var(--blue-l);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0}
+.cc-menu-btn{background:none;border:none;cursor:pointer;color:var(--t3);font-size:18px;padding:2px 6px;border-radius:6px;transition:all .15s;line-height:1}
+.cc-menu-btn:hover{background:var(--bg);color:var(--t1)}
+
+.cc-name{font-size:15px;font-weight:800;color:var(--t1);letter-spacing:-.02em;margin-bottom:3px}
+.cc-industry{font-size:12px;color:var(--t3);margin-bottom:10px}
+
+.cc-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.cc-tag{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;padding:3px 7px;border-radius:5px;border:1px solid transparent;white-space:nowrap}
+.tag-gstin{background:#f0fdf4;color:var(--green);border-color:#bbf7d0}
+.tag-pan{background:#eff6ff;color:var(--blue);border-color:#bfdbfe}
+.tag-inactive{background:var(--bg);color:var(--t3);border-color:var(--border)}
+
+/* Run stats */
+.cc-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}
+.cc-stat{background:var(--bg);border-radius:8px;padding:8px 6px;text-align:center}
+.cc-stat-val{font-size:16px;font-weight:800;color:var(--t1);letter-spacing:-.03em;line-height:1;margin-bottom:2px}
+.cc-stat-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--t3);letter-spacing:.06em;text-transform:uppercase}
+
+.cc-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border)}
+.cc-last-run{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3)}
+.cc-open{font-size:12px;font-weight:700;color:var(--blue);display:flex;align-items:center;gap:4px;transition:gap .15s}
+.client-card:hover .cc-open{gap:7px}
+
+/* Empty state */
+.empty-state{text-align:center;padding:60px 20px}
+.empty-icon{font-size:40px;margin-bottom:14px;opacity:.5}
+.empty-title{font-size:16px;font-weight:700;color:var(--t2);margin-bottom:6px}
+.empty-sub{font-size:13px;color:var(--t3);margin-bottom:20px}
+
+/* ── MODAL ── */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--white);border-radius:16px;box-shadow:0 20px 60px rgba(15,23,42,.2);width:100%;max-width:480px;max-height:90vh;overflow-y:auto;animation:modalIn .22s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes modalIn{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:24px 24px 0}
+.modal-title{font-size:18px;font-weight:800;letter-spacing:-.03em;color:var(--t1)}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--t3);font-size:20px;padding:4px 8px;border-radius:7px;line-height:1;transition:all .15s}
+.modal-close:hover{background:var(--bg);color:var(--t1)}
+.modal-body{padding:20px 24px 24px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--t2);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;background:var(--surface);border:1.5px solid var(--border2);border-radius:9px;padding:10px 13px;font-size:13px;font-family:'Inter',sans-serif;color:var(--t1);outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.1);background:var(--white)}
+.field input::placeholder,.field textarea::placeholder{color:var(--t3)}
+.field textarea{resize:vertical;min-height:72px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;gap:10px;margin-top:8px}
+.modal-actions .btn-primary{flex:1}
+.alert{padding:9px 12px;border-radius:8px;font-size:12px;font-weight:500;margin-bottom:12px;display:none}
+.alert.show{display:block}
+.alert-error{background:var(--red-l);color:var(--red);border:1px solid #fecaca}
+
+/* Context menu */
+.ctx-menu{position:absolute;top:48px;right:12px;background:var(--white);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);z-index:100;min-width:160px;display:none;overflow:hidden}
+.ctx-menu.open{display:block}
+.ctx-item{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;transition:background .12s;border:none;background:none;width:100%;font-family:'Inter',sans-serif;text-align:left}
+.ctx-item:hover{background:var(--bg);color:var(--t1)}
+.ctx-item.danger{color:var(--red)}
+.ctx-item.danger:hover{background:var(--red-l)}
+.ctx-divider{height:1px;background:var(--border);margin:3px 0}
+
+/* Loading skeleton */
+.skeleton{background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:8px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+@media(max-width:600px){.page{padding:20px 14px 80px}.clients-grid{grid-template-columns:1fr}.filter-row{flex-direction:column}.field-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Page Header -->
+  <div class="page-head">
+    <div>
+      <div class="page-title">Clients</div>
+      <div class="page-sub">Manage all clients in your CA firm workspace</div>
+    </div>
+    <button class="btn-primary" onclick="openAddModal()">+ Add Client</button>
+  </div>
+
+  <!-- Stats strip -->
+  <div class="stats-strip" id="statsStrip">
+    <div class="stat-item"><div class="stat-num" id="statTotal">—</div><div class="stat-lbl">Total</div></div>
+    <div class="stat-item"><div class="stat-num" id="statActive">—</div><div class="stat-lbl">Active</div></div>
+    <div class="stat-item"><div class="stat-num" id="statWithRuns">—</div><div class="stat-lbl">With Runs</div></div>
+    <div class="stat-item"><div class="stat-num" id="statGst">—</div><div class="stat-lbl">GST Registered</div></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-row">
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="searchInput" placeholder="Search clients by name, GSTIN…" oninput="renderGrid()">
+    </div>
+    <select class="filter-select" id="industryFilter" onchange="renderGrid()">
+      <option value="">All Industries</option>
+      <option>Manufacturing</option>
+      <option>Trading</option>
+      <option>Services</option>
+      <option>Retail</option>
+      <option>Construction</option>
+      <option>Healthcare</option>
+      <option>IT / Technology</option>
+      <option>Hospitality</option>
+      <option>Other</option>
+    </select>
+    <select class="filter-select" id="statusFilter" onchange="renderGrid()">
+      <option value="">Active only</option>
+      <option value="all">Show all</option>
+    </select>
+  </div>
+
+  <!-- Grid -->
+  <div class="clients-grid" id="clientsGrid">
+    <!-- skeleton -->
+    <div style="height:180px" class="skeleton"></div>
+    <div style="height:180px" class="skeleton"></div>
+    <div style="height:180px" class="skeleton"></div>
+  </div>
+
+</div>
+
+<!-- Add / Edit Modal -->
+<div class="modal-backdrop" id="clientModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Add Client</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-error" id="modalError"></div>
+      <input type="hidden" id="editClientId">
+      <div class="field">
+        <label>Client / Company Name *</label>
+        <input type="text" id="fName" placeholder="e.g. ABC Pvt Ltd">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>GSTIN</label>
+          <input type="text" id="fGstin" placeholder="22AAAAA0000A1Z5" maxlength="15"
+                 oninput="this.value=this.value.toUpperCase()">
+        </div>
+        <div class="field">
+          <label>PAN</label>
+          <input type="text" id="fPan" placeholder="AAAAA0000A" maxlength="10"
+                 oninput="this.value=this.value.toUpperCase()">
+        </div>
+      </div>
+      <div class="field">
+        <label>Industry</label>
+        <select id="fIndustry">
+          <option value="">Select industry</option>
+          <option>Manufacturing</option>
+          <option>Trading</option>
+          <option>Services</option>
+          <option>Retail</option>
+          <option>Construction</option>
+          <option>Healthcare</option>
+          <option>IT / Technology</option>
+          <option>Hospitality</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Contact Name</label>
+          <input type="text" id="fContact" placeholder="Primary contact">
+        </div>
+        <div class="field">
+          <label>Contact Email</label>
+          <input type="email" id="fEmail" placeholder="contact@company.com">
+        </div>
+      </div>
+      <div class="field">
+        <label>Notes</label>
+        <textarea id="fNotes" placeholder="Any notes about this client…"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" id="modalSaveBtn" onclick="saveClient()">Save Client</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let ALL_CLIENTS = [];
+
+// ── Load clients ──────────────────────────────────────────────────────────────
+async function loadClients() {
+  try {
+    const showAll = document.getElementById('statusFilter').value === 'all';
+    const res = await fetch(`/api/clients${showAll ? '?include_inactive=true' : ''}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    ALL_CLIENTS = data.clients || [];
+    updateStats();
+    renderGrid();
+  } catch (e) {
+    document.getElementById('clientsGrid').innerHTML =
+      '<div style="grid-column:1/-1;color:var(--red);font-size:13px">Failed to load clients.</div>';
+  }
+}
+
+function updateStats() {
+  const active   = ALL_CLIENTS.filter(c => c.is_active);
+  const withRuns = ALL_CLIENTS.filter(c => (c.bank_runs || 0) + (c.pay_runs || 0) > 0);
+  const withGst  = ALL_CLIENTS.filter(c => c.gstin && c.gstin.length === 15);
+  document.getElementById('statTotal').textContent    = ALL_CLIENTS.length;
+  document.getElementById('statActive').textContent   = active.length;
+  document.getElementById('statWithRuns').textContent = withRuns.length;
+  document.getElementById('statGst').textContent      = withGst.length;
+}
+
+function renderGrid() {
+  const q       = (document.getElementById('searchInput').value || '').toLowerCase();
+  const ind     = document.getElementById('industryFilter').value;
+  const showAll = document.getElementById('statusFilter').value === 'all';
+
+  let clients = ALL_CLIENTS.filter(c => {
+    if (!showAll && !c.is_active) return false;
+    if (ind && c.industry !== ind) return false;
+    if (q && !`${c.name} ${c.gstin} ${c.pan}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const grid = document.getElementById('clientsGrid');
+  if (!clients.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">👥</div>
+      <div class="empty-title">${ALL_CLIENTS.length ? 'No clients match your filter' : 'No clients yet'}</div>
+      <div class="empty-sub">${ALL_CLIENTS.length ? 'Try adjusting your search' : 'Add your first client to get started'}</div>
+      ${!ALL_CLIENTS.length ? '<button class="btn-primary" onclick="openAddModal()">+ Add First Client</button>' : ''}
+    </div>`;
+    return;
+  }
+
+  // Colour palette for avatars
+  const PALETTES = [
+    {bg:'#dbeafe',fg:'#2563eb'},{bg:'#dcfce7',fg:'#16a34a'},
+    {bg:'#ede9fe',fg:'#7c3aed'},{bg:'#fef3c7',fg:'#d97706'},
+    {bg:'#fee2e2',fg:'#dc2626'},{bg:'#f0fdf4',fg:'#15803d'},
+  ];
+
+  grid.innerHTML = clients.map((c, i) => {
+    const pal    = PALETTES[i % PALETTES.length];
+    const init   = (c.name || '?')[0].toUpperCase();
+    const rate   = c.last_bank_rate != null ? `${Math.round(c.last_bank_rate)}%` : '—';
+    const rateColor = c.last_bank_rate >= 95 ? 'var(--green)' : c.last_bank_rate >= 80 ? 'var(--amber)' : c.last_bank_rate != null ? 'var(--red)' : 'var(--t3)';
+    const lastRun = c.last_run_date ? relDate(c.last_run_date) : 'No runs yet';
+    const totalRuns = (c.bank_runs || 0) + (c.pay_runs || 0);
+    const accents  = ['var(--blue)','var(--green)','var(--purple)','var(--amber)'];
+
+    return `
+    <div class="client-card${c.is_active ? '' : ' inactive'}"
+         style="--card-accent:${accents[i % accents.length]}"
+         onclick="openClient(${c.id})">
+      <div class="cc-top">
+        <div class="cc-avatar" style="background:${pal.bg};color:${pal.fg}">${init}</div>
+        <button class="cc-menu-btn" onclick="event.stopPropagation();toggleMenu(${c.id})" title="Options">⋯</button>
+        <div class="ctx-menu" id="menu-${c.id}">
+          <button class="ctx-item" onclick="event.stopPropagation();editClient(${c.id})">✏ Edit</button>
+          <button class="ctx-item" onclick="event.stopPropagation();openClient(${c.id})">⊞ View Runs</button>
+          <div class="ctx-divider"></div>
+          <button class="ctx-item danger" onclick="event.stopPropagation();toggleActive(${c.id})">${c.is_active ? '⏸ Deactivate' : '▶ Reactivate'}</button>
+        </div>
+      </div>
+      <div class="cc-name">${esc(c.name)}</div>
+      <div class="cc-industry">${esc(c.industry || 'No industry set')}</div>
+      <div class="cc-tags">
+        ${c.gstin ? `<span class="cc-tag tag-gstin">${esc(c.gstin)}</span>` : ''}
+        ${c.pan   ? `<span class="cc-tag tag-pan">PAN: ${esc(c.pan)}</span>` : ''}
+        ${!c.is_active ? '<span class="cc-tag tag-inactive">Inactive</span>' : ''}
+      </div>
+      <div class="cc-stats">
+        <div class="cc-stat">
+          <div class="cc-stat-val" style="color:${rateColor}">${rate}</div>
+          <div class="cc-stat-lbl">Match Rate</div>
+        </div>
+        <div class="cc-stat">
+          <div class="cc-stat-val">${c.bank_runs || 0}</div>
+          <div class="cc-stat-lbl">Bank Runs</div>
+        </div>
+        <div class="cc-stat">
+          <div class="cc-stat-val">${c.pay_runs || 0}</div>
+          <div class="cc-stat-lbl">Pay Runs</div>
+        </div>
+      </div>
+      <div class="cc-footer">
+        <div class="cc-last-run">${lastRun}</div>
+        <div class="cc-open">View →</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openClient(id) {
+  window.location.href = `/runs?client_id=${id}`;
+}
+
+// ── Add / Edit modal ──────────────────────────────────────────────────────────
+function openAddModal() {
+  document.getElementById('modalTitle').textContent  = 'Add Client';
+  document.getElementById('modalSaveBtn').textContent = 'Save Client';
+  document.getElementById('editClientId').value = '';
+  ['fName','fGstin','fPan','fContact','fEmail','fNotes'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('fIndustry').value = '';
+  showErr('');
+  document.getElementById('clientModal').classList.add('open');
+  document.getElementById('fName').focus();
+}
+
+function editClient(id) {
+  closeMenu();
+  const c = ALL_CLIENTS.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('modalTitle').textContent   = 'Edit Client';
+  document.getElementById('modalSaveBtn').textContent = 'Save Changes';
+  document.getElementById('editClientId').value = id;
+  document.getElementById('fName').value    = c.name    || '';
+  document.getElementById('fGstin').value   = c.gstin   || '';
+  document.getElementById('fPan').value     = c.pan     || '';
+  document.getElementById('fContact').value = c.contact_name  || '';
+  document.getElementById('fEmail').value   = c.contact_email || '';
+  document.getElementById('fIndustry').value = c.industry || '';
+  document.getElementById('fNotes').value   = c.notes   || '';
+  showErr('');
+  document.getElementById('clientModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('clientModal').classList.remove('open');
+}
+
+async function saveClient() {
+  const id   = document.getElementById('editClientId').value;
+  const name = document.getElementById('fName').value.trim();
+  if (!name) { showErr('Client name is required'); return; }
+
+  const payload = {
+    name,
+    gstin:         document.getElementById('fGstin').value.trim(),
+    pan:           document.getElementById('fPan').value.trim(),
+    contact_name:  document.getElementById('fContact').value.trim(),
+    contact_email: document.getElementById('fEmail').value.trim(),
+    industry:      document.getElementById('fIndustry').value,
+    notes:         document.getElementById('fNotes').value.trim(),
+  };
+
+  const btn = document.getElementById('modalSaveBtn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+
+  try {
+    const url    = id ? `/api/clients/${id}` : '/api/clients';
+    const method = id ? 'PUT' : 'POST';
+    const res    = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) { showErr(data.detail || 'Save failed'); return; }
+    closeModal();
+    await loadClients();
+  } catch (e) {
+    showErr('Network error — please try again');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = id ? 'Save Changes' : 'Save Client';
+  }
+}
+
+async function toggleActive(id) {
+  closeMenu();
+  try {
+    await fetch(`/api/clients/${id}/toggle`, { method: 'PATCH' });
+    await loadClients();
+  } catch (_) {}
+}
+
+// ── Context menu ──────────────────────────────────────────────────────────────
+function toggleMenu(id) {
+  const menu = document.getElementById(`menu-${id}`);
+  const isOpen = menu.classList.contains('open');
+  closeMenu();
+  if (!isOpen) menu.classList.add('open');
+}
+function closeMenu() {
+  document.querySelectorAll('.ctx-menu.open').forEach(m => m.classList.remove('open'));
+}
+document.addEventListener('click', closeMenu);
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function showErr(msg) {
+  const el = document.getElementById('modalError');
+  if (msg) { el.textContent = msg; el.classList.add('show'); }
+  else      { el.classList.remove('show'); }
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function relDate(iso) {
+  if (!iso) return '—';
+  try {
+    const d    = new Date(iso);
+    const diff = Math.floor((Date.now() - d) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Yesterday';
+    if (diff < 7)  return `${diff} days ago`;
+    if (diff < 30) return `${Math.floor(diff/7)}w ago`;
+    if (diff < 365)return `${Math.floor(diff/30)}mo ago`;
+    return d.toLocaleDateString('en-IN', { month:'short', year:'numeric' });
+  } catch(_) { return '—'; }
+}
+
+// Close modal on backdrop click
+document.getElementById('clientModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    document.getElementById('searchInput').focus(); e.preventDefault();
+  }
+});
+
+// Status filter change reloads (may include inactive)
+document.getElementById('statusFilter').addEventListener('change', loadClients);
+
+loadClients();
+
+// ── Idle session timeout (30 min sliding window) ─────────────────────────────
+(function(){
+  let _t=null;
+  const IDLE=30*60*1000;
+  function reset(){
+    clearTimeout(_t);
+    _t=setTimeout(()=>{
+      if(confirm('Your session will expire due to inactivity. Click OK to stay logged in.')){
+        fetch('/api/auth/me').catch(()=>{});reset();
+      }else{
+        fetch('/api/auth/logout',{method:'POST'}).finally(()=>{window.location.href='/login';});
+      }
+    },IDLE-60000);
+  }
+  ['click','keydown','mousemove','touchstart'].forEach(e=>document.addEventListener(e,reset,{passive:true}));
+  reset();
+})();
+</script>
+</body>
+</html>

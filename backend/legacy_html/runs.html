@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Run History — FinRecon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="/static/sidebar.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#e8edf5;--surface:#f2f5fa;--white:#ffffff;--border:#dde3ee;--border2:#c8d0e0;
+  --t1:#0f172a;--t2:#475569;--t3:#94a3b8;
+  --green:#16a34a;--green-l:#dcfce7;--green-m:#22c55e;
+  --blue:#2563eb;--blue-l:#dbeafe;
+  --purple:#7c3aed;--purple-l:#ede9fe;
+  --red:#dc2626;--red-l:#fee2e2;
+  --amber:#d97706;--amber-l:#fef3c7;
+  --shadow:0 1px 3px rgba(0,0,0,.07);
+  --shadow-md:0 4px 20px rgba(0,0,0,.08);
+}
+html,body{min-height:100%;background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,#c8d4e0 1px,transparent 1px);background-size:28px 28px;opacity:.35;pointer-events:none;z-index:0}
+.page{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:32px 32px 80px}
+
+/* PAGE HEADER */
+.page-head{margin-bottom:24px}
+.page-head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.page-title{font-size:26px;font-weight:900;letter-spacing:-.04em;color:var(--t1)}
+.page-sub{font-size:13px;color:var(--t3)}
+.client-banner{display:none;align-items:center;gap:10px;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:10px 16px;margin-bottom:18px;box-shadow:var(--shadow)}
+.client-banner.show{display:flex}
+.cb-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:1px}
+.cb-name{font-size:14px;font-weight:800;color:var(--t1)}
+.cb-back{margin-left:auto;font-size:12px;font-weight:600;color:var(--blue);text-decoration:none;display:flex;align-items:center;gap:4px;transition:gap .15s}
+.cb-back:hover{gap:7px}
+
+/* STATS STRIP */
+.stats-strip{display:flex;background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:22px}
+.stat-item{flex:1;padding:14px 18px;border-right:1px solid var(--border);text-align:center}
+.stat-item:last-child{border-right:none}
+.stat-num{font-size:22px;font-weight:900;letter-spacing:-.04em;color:var(--t1);margin-bottom:2px}
+.stat-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+
+/* MODULE TABS */
+.tab-bar{display:flex;background:var(--white);border:1px solid var(--border);border-radius:12px;padding:5px;gap:3px;margin-bottom:20px;box-shadow:var(--shadow)}
+.tab-btn{flex:1;padding:9px 12px;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s;font-family:'Inter',sans-serif;color:var(--t3);background:transparent;display:flex;align-items:center;justify-content:center;gap:6px}
+.tab-btn:hover{color:var(--t2);background:var(--bg)}
+.tab-btn.active{color:var(--tab-color,var(--t1));background:var(--tab-bg,var(--bg));box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tab-btn[data-tab="bank"].active{--tab-color:var(--blue);--tab-bg:var(--blue-l)}
+.tab-btn[data-tab="gst"].active{--tab-color:var(--green);--tab-bg:var(--green-l)}
+.tab-btn[data-tab="payment"].active{--tab-color:var(--purple);--tab-bg:var(--purple-l)}
+.tab-count{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;background:rgba(0,0,0,.06);min-width:20px;text-align:center}
+
+/* FILTER ROW */
+.filter-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.search-box{flex:1;min-width:200px;display:flex;align-items:center;gap:7px;background:var(--white);border:1.5px solid var(--border2);border-radius:9px;padding:0 12px;transition:border-color .15s}
+.search-box:focus-within{border-color:var(--green)}
+.search-box input{width:100%;border:none;outline:none;font-size:13px;font-family:'Inter',sans-serif;padding:9px 0;background:transparent;color:var(--t1)}
+.search-box input::placeholder{color:var(--t3)}
+.filter-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+
+/* RUNS TABLE */
+.runs-wrap{background:var(--white);border:1px solid var(--border);border-radius:13px;overflow:hidden;box-shadow:var(--shadow)}
+.runs-empty{padding:48px;text-align:center}
+.runs-empty-icon{font-size:36px;margin-bottom:12px;opacity:.4}
+.runs-empty-title{font-size:15px;font-weight:700;color:var(--t2);margin-bottom:5px}
+.runs-empty-sub{font-size:13px;color:var(--t3)}
+
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--surface);padding:10px 14px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody td{padding:12px 14px;font-size:13px;border-bottom:1px solid var(--border);color:var(--t2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#fafbfd}
+
+.td-run-id{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3)}
+.td-company{font-weight:700;color:var(--t1);font-size:13px}
+.td-period{color:var(--t1);font-weight:500}
+.td-date{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3)}
+.td-by{font-size:12px;color:var(--t3)}
+
+/* Rate badge */
+.rate-badge{display:inline-flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;min-width:52px}
+.rate-high{background:var(--green-l);color:var(--green)}
+.rate-mid{background:var(--amber-l);color:var(--amber)}
+.rate-low{background:var(--red-l);color:var(--red)}
+.rate-na{background:var(--bg);color:var(--t3);border:1px solid var(--border)}
+
+/* Status pill */
+.pill{display:inline-flex;align-items:center;gap:4px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;padding:3px 7px;border-radius:100px;border:1px solid transparent;white-space:nowrap}
+.pill-green{background:var(--green-l);color:var(--green);border-color:#bbf7d0}
+.pill-amber{background:var(--amber-l);color:var(--amber);border-color:#fde68a}
+.pill-red{background:var(--red-l);color:var(--red);border-color:#fecaca}
+
+/* Download btn */
+.dl-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:5px 11px;border-radius:7px;border:1.5px solid var(--border2);background:transparent;color:var(--t2);cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;text-decoration:none;white-space:nowrap}
+.dl-btn:hover{background:var(--bg);border-color:var(--green);color:var(--green)}
+.dl-btn.loading{opacity:.5;pointer-events:none}
+
+/* Quick-action button to open tool */
+.tool-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:5px 11px;border-radius:7px;border:none;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;text-decoration:none;white-space:nowrap}
+.tool-btn-bank{background:var(--blue-l);color:var(--blue)}
+.tool-btn-bank:hover{background:#bfdbfe}
+.tool-btn-gst{background:var(--green-l);color:var(--green)}
+.tool-btn-gst:hover{background:#bbf7d0}
+.tool-btn-pay{background:var(--purple-l);color:var(--purple)}
+.tool-btn-pay:hover{background:#ddd6fe}
+
+/* Loading skeleton */
+.skeleton{background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:8px;height:44px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+@media(max-width:700px){.page{padding:16px 12px 80px}table{font-size:12px}thead th,tbody td{padding:8px 10px}.filter-row{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Page Header -->
+  <div class="page-head">
+    <div class="page-head-row">
+      <div>
+        <div class="page-title">Run History</div>
+        <div class="page-sub">All reconciliation runs — re-download any report, compare runs for the same period</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <a href="/bank"    class="tool-btn tool-btn-bank">+ Bank Recon</a>
+        <a href="/gst"     class="tool-btn tool-btn-gst">+ GST Recon</a>
+        <a href="/payment" class="tool-btn tool-btn-pay">+ Payment Recon</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client banner (shown when ?client_id= is in URL) -->
+  <div class="client-banner" id="clientBanner">
+    <div>
+      <div class="cb-label">Showing runs for</div>
+      <div class="cb-name" id="clientBannerName">—</div>
+    </div>
+    <a href="/runs" class="cb-back">← All runs</a>
+  </div>
+
+  <!-- Stats strip -->
+  <div class="stats-strip">
+    <div class="stat-item"><div class="stat-num" id="statBank">—</div><div class="stat-lbl">Bank Runs</div></div>
+    <div class="stat-item"><div class="stat-num" id="statGst">—</div><div class="stat-lbl">GST Runs</div></div>
+    <div class="stat-item"><div class="stat-num" id="statPay">—</div><div class="stat-lbl">Payment Runs</div></div>
+    <div class="stat-item"><div class="stat-num" id="statAvgRate">—</div><div class="stat-lbl">Avg Match Rate</div></div>
+    <div class="stat-item"><div class="stat-num" id="statMultiRun">—</div><div class="stat-lbl">Multi-Run Periods</div></div>
+  </div>
+
+  <!-- Module tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="bank" onclick="switchTab('bank')">
+      🏦 Bank <span class="tab-count" id="cntBank">0</span>
+    </button>
+    <button class="tab-btn" data-tab="gst" onclick="switchTab('gst')">
+      📋 GST <span class="tab-count" id="cntGst">0</span>
+    </button>
+    <button class="tab-btn" data-tab="payment" onclick="switchTab('payment')">
+      💳 Payment <span class="tab-count" id="cntPay">0</span>
+    </button>
+  </div>
+
+  <!-- Filter -->
+  <div class="filter-row">
+    <div class="search-box">
+      <span style="color:var(--t3)">⌕</span>
+      <input type="text" id="searchInput" placeholder="Search company, period, run ID…" oninput="renderActive()">
+    </div>
+    <span class="filter-label" id="filterLabel">24 runs shown</span>
+  </div>
+
+  <!-- Panes -->
+  <div id="paneBank"><div class="runs-wrap"><div style="padding:20px" class="skeleton"></div></div></div>
+  <div id="paneGst"  style="display:none"><div class="runs-wrap"><div style="padding:20px" class="skeleton"></div></div></div>
+  <div id="panePay"  style="display:none"><div class="runs-wrap"><div style="padding:20px" class="skeleton"></div></div></div>
+
+</div>
+
+<script>
+const params    = new URLSearchParams(location.search);
+const CLIENT_ID = params.get('client_id') ? parseInt(params.get('client_id')) : null;
+let ACTIVE_TAB  = 'bank';
+let DATA = { bank: [], gst: [], payment: [] };
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+async function init() {
+  // Client banner
+  if (CLIENT_ID) {
+    document.getElementById('clientBanner').classList.add('show');
+    try {
+      const r = await fetch(`/api/clients/${CLIENT_ID}`);
+      if (r.ok) {
+        const d = await r.json();
+        document.getElementById('clientBannerName').textContent = d.client?.name || `Client #${CLIENT_ID}`;
+      }
+    } catch(_) {}
+  }
+
+  // Load all three in parallel
+  await Promise.all([loadBank(), loadGst(), loadPayment()]);
+  updateStats();
+  renderActive();
+}
+
+// ── Data loaders ──────────────────────────────────────────────────────────────
+async function loadBank() {
+  try {
+    const url = CLIENT_ID ? `/api/clients/${CLIENT_ID}/runs` : '/api/history/bank';
+    const r   = await fetch(url);
+    if (!r.ok) return;
+    const d = await r.json();
+    // Client endpoint returns {bank:[...], payment:[...]}
+    DATA.bank = CLIENT_ID ? (d.bank || []) : (d.runs || []);
+  } catch(_) { DATA.bank = []; }
+}
+
+async function loadGst() {
+  try {
+    const r = await fetch('/api/history/gst');
+    if (!r.ok) return;
+    const d = await r.json();
+    DATA.gst = d.runs || [];
+  } catch(_) { DATA.gst = []; }
+}
+
+async function loadPayment() {
+  try {
+    const url = CLIENT_ID ? `/api/clients/${CLIENT_ID}/runs` : '/api/history/payment';
+    const r   = await fetch(url);
+    if (!r.ok) return;
+    const d = await r.json();
+    DATA.payment = CLIENT_ID ? (d.payment || []) : (d.runs || []);
+  } catch(_) { DATA.payment = []; }
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('statBank').textContent = DATA.bank.length;
+  document.getElementById('statGst').textContent  = DATA.gst.length;
+  document.getElementById('statPay').textContent  = DATA.payment.length;
+  document.getElementById('cntBank').textContent  = DATA.bank.length;
+  document.getElementById('cntGst').textContent   = DATA.gst.length;
+  document.getElementById('cntPay').textContent   = DATA.payment.length;
+
+  const rates = [...DATA.bank, ...DATA.gst]
+    .map(r => parseFloat(r.match_rate || 0))
+    .filter(r => r > 0);
+  if (rates.length) {
+    const avg = Math.round(rates.reduce((a,b)=>a+b,0)/rates.length);
+    document.getElementById('statAvgRate').textContent = avg + '%';
+  } else {
+    document.getElementById('statAvgRate').textContent = '—';
+  }
+  // Count periods that have more than 1 run (same company+period run multiple times)
+  const periodMap = {};
+  DATA.bank.forEach(r => {
+    const key = (r.company||'') + '|' + (r.period||'');
+    periodMap[key] = (periodMap[key]||0) + 1;
+  });
+  const multiRunCount = Object.values(periodMap).filter(v=>v>1).length;
+  document.getElementById('statMultiRun').textContent = multiRunCount || '0';
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  ACTIVE_TAB = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  ['bank','gst','payment'].forEach(t => {
+    document.getElementById(`pane${cap(t)}`).style.display = t === tab ? 'block' : 'none';
+  });
+  document.getElementById('searchInput').value = '';
+  renderActive();
+}
+
+function renderActive() { render(ACTIVE_TAB); }
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function render(tab) {
+  const q    = (document.getElementById('searchInput').value || '').toLowerCase();
+  const runs = DATA[tab === 'payment' ? 'payment' : tab].filter(r => {
+    if (!q) return true;
+    return `${r.run_id||''} ${r.company||''} ${r.period||''} ${r.run_by_name||''}`
+      .toLowerCase().includes(q);
+  });
+
+  document.getElementById('filterLabel').textContent =
+    `${runs.length} run${runs.length !== 1 ? 's' : ''} shown`;
+
+  const pane = document.getElementById(`pane${cap(tab)}`);
+  if (!runs.length) {
+    pane.innerHTML = `<div class="runs-wrap"><div class="runs-empty">
+      <div class="runs-empty-icon">${tab==='bank'?'🏦':tab==='gst'?'📋':'💳'}</div>
+      <div class="runs-empty-title">No ${tab.toUpperCase()} runs yet</div>
+      <div class="runs-empty-sub">Complete a reconciliation to see history here</div>
+    </div></div>`;
+    return;
+  }
+
+  if (tab === 'bank')    pane.innerHTML = bankTable(runs);
+  else if (tab === 'gst') pane.innerHTML = gstTable(runs);
+  else                    pane.innerHTML = payTable(runs);
+}
+
+// ── Bank table ────────────────────────────────────────────────────────────────
+function bankTable(runs) {
+  const rows = runs.map(r => {
+    const rate = r.match_rate != null ? parseFloat(r.match_rate) : null;
+    const rateBadge = rate == null
+      ? `<span class="rate-badge rate-na">—</span>`
+      : `<span class="rate-badge ${rate>=95?'rate-high':rate>=80?'rate-mid':'rate-low'}">${Math.round(rate)}%</span>`;
+    const balance = r.closing_balance != null ? inr(r.closing_balance) : '—';
+    const issues  = (r.unmatched_bank||0) + (r.unmatched_erp||0);
+    const runNum  = (r.run_number||1) > 1
+      ? `<span style="font-family:'JetBrains Mono',monospace;font-size:9px;background:#fef3c7;color:#b45309;border:1px solid #fde68a;border-radius:4px;padding:1px 5px;margin-left:5px">Run #${r.run_number}</span>`
+      : '';
+    const periodCell = `<div class="td-period">${esc(r.period||'—')}${runNum}</div>`;
+    return `<tr>
+      <td><div class="td-run-id">${esc(r.run_id||'—')}</div></td>
+      <td><div class="td-company">${esc(r.company||'—')}</div></td>
+      <td>${periodCell}</td>
+      <td>${rateBadge}</td>
+      <td><span class="pill ${issues===0?'pill-green':issues<5?'pill-amber':'pill-red'}">${issues} issues</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11px">${balance}</td>
+      <td><div class="td-date">${fmtDate(r.run_date)}</div><div class="td-by">${esc(r.run_by_name||'—')}</div></td>
+      <td><a href="/api/history/bank/${r.run_id}/download" class="dl-btn" onclick="return dlClick(this)">⬇ Excel</a></td>
+    </tr>`;
+  }).join('');
+  return tableWrap(['Run ID','Company','Period','Match Rate','Issues','Closing Bal.','Run Date','Report'], rows);
+}
+
+// ── GST table ─────────────────────────────────────────────────────────────────
+function gstTable(runs) {
+  const rows = runs.map(r => {
+    const rate    = r.match_rate != null ? parseFloat(r.match_rate) : null;
+    const rateBadge = rate == null
+      ? `<span class="rate-badge rate-na">—</span>`
+      : `<span class="rate-badge ${rate>=95?'rate-high':rate>=80?'rate-mid':'rate-low'}">${Math.round(rate)}%</span>`;
+    const itcRisk = r.itc_at_risk > 0 ? `<span style="color:var(--red);font-weight:700">${inr(r.itc_at_risk)}</span>` : '<span style="color:var(--green)">Nil</span>';
+    const missing = (r.missing_ims||0) + (r.missing_books||0) + (r.gst_mismatch||0);
+    return `<tr>
+      <td><div class="td-run-id">${esc(r.run_id||'—')}</div></td>
+      <td><div class="td-company">${esc(r.gstin||'—')}</div><div class="td-by">${esc(r.return_period||r.period||'—')}</div></td>
+      <td>${rateBadge}</td>
+      <td>${itcRisk}</td>
+      <td><span class="pill ${missing===0?'pill-green':missing<5?'pill-amber':'pill-red'}">${missing} items</span></td>
+      <td><div class="td-date">${fmtDate(r.timestamp||r.run_date)}</div></td>
+      <td><span style="color:var(--t3);font-size:12px">Re-run to get Excel</span></td>
+    </tr>`;
+  }).join('');
+  return tableWrap(['Run ID','GSTIN / Period','Match Rate','ITC at Risk','Issues','Run Date','Report'], rows);
+}
+
+// ── Payment table ─────────────────────────────────────────────────────────────
+function payTable(runs) {
+  const rows = runs.map(r => {
+    const collected  = inr(r.total_collected_inr || 0);
+    const gap        = parseFloat(r.gateway_gap_inr || 0);
+    const gapBadge   = gap < 1
+      ? `<span class="pill pill-green">No gap</span>`
+      : `<span class="pill pill-red">Gap ${inr(gap)}</span>`;
+    return `<tr>
+      <td><div class="td-run-id">${esc(r.run_id||'—')}</div></td>
+      <td><div class="td-company">${esc(r.company||'—')}</div></td>
+      <td><div class="td-period">${esc(r.period||'—')}</div></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11px">${collected}</td>
+      <td>${gapBadge}</td>
+      <td><span class="pill ${(r.outstanding_invoices||0)===0?'pill-green':'pill-amber'}">${r.outstanding_invoices||0} outstanding</span></td>
+      <td><div class="td-date">${fmtDate(r.run_date)}</div><div class="td-by">${esc(r.run_by_name||'—')}</div></td>
+      <td><a href="/api/history/payment/${r.run_id}/download" class="dl-btn" onclick="return dlClick(this)">⬇ Excel</a></td>
+    </tr>`;
+  }).join('');
+  return tableWrap(['Run ID','Company','Period','Collected','Gateway Gap','Invoices','Run Date','Report'], rows);
+}
+
+function tableWrap(headers, rows) {
+  return `<div class="runs-wrap"><table>
+    <thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  try {
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})
+      + ' ' + d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
+  } catch(_) { return iso; }
+}
+
+function inr(v) {
+  try {
+    const n = parseFloat(v);
+    if (n >= 1e7) return `₹${(n/1e7).toFixed(2)} Cr`;
+    if (n >= 1e5) return `₹${(n/1e5).toFixed(2)} L`;
+    return `₹${n.toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:0})}`;
+  } catch(_) { return '—'; }
+}
+
+function dlClick(btn) {
+  btn.classList.add('loading');
+  btn.textContent = '…';
+  setTimeout(() => { btn.classList.remove('loading'); btn.innerHTML = '⬇ Excel'; }, 4000);
+  return true; // allow anchor navigation
+}
+
+init();
+
+// ── Idle session timeout (30 min sliding window) ─────────────────────────────
+(function(){
+  let _t = null;
+  const IDLE = 30*60*1000;
+  function reset(){
+    clearTimeout(_t);
+    _t = setTimeout(()=>{
+      if(confirm('Session expiring due to inactivity. Stay logged in?')){
+        fetch('/api/auth/me').catch(()=>{});
+        reset();
+      } else {
+        fetch('/api/auth/logout',{method:'POST'}).finally(()=>{window.location.href='/login';});
+      }
+    }, IDLE - 60000);
+  }
+  ['click','keydown','mousemove','touchstart'].forEach(e=>document.addEventListener(e,reset,{passive:true}));
+  reset();
+})();
+
+// ── Idle session timeout (30 min sliding window) ─────────────────────────────
+(function(){
+  let _t=null;
+  const IDLE=30*60*1000;
+  function reset(){
+    clearTimeout(_t);
+    _t=setTimeout(()=>{
+      if(confirm('Your session will expire. Stay logged in?')){
+        fetch('/api/auth/me').catch(()=>{});reset();
+      }else{
+        fetch('/api/auth/logout',{method:'POST'}).finally(()=>{window.location.href='/login';});
+      }
+    },IDLE-60000);
+  }
+  ['click','keydown','mousemove','touchstart'].forEach(e=>document.addEventListener(e,reset,{passive:true}));
+  reset();
+})();
+</script>
+</body>
+</html>

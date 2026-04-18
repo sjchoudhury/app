@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — FinRecon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#e8edf5;--surface:#f2f5fa;--white:#ffffff;--border:#dde3ee;--border2:#c8d0e0;--t1:#0f172a;--t2:#475569;--t3:#8898b4;--green:#16a34a;--green-l:#dcfce7;--green-m:#22c55e;--blue:#2563eb;--blue-l:#dbeafe;--purple:#7c3aed;--purple-l:#ede9fe;--red:#dc2626;--red-l:#fee2e2;--amber:#d97706;--amber-l:#fef3c7;--shadow:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 4px 16px rgba(0,0,0,.07)}
+html,body{min-height:100%;background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+/* NAV */
+header{position:sticky;top:0;z-index:100;background:var(--white);border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
+.header-inner{max-width:1200px;margin:0 auto;padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:34px;height:34px;background:linear-gradient(135deg,var(--green),#14532d);color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600}
+.logo-name{font-size:15px;font-weight:800;color:var(--t1);letter-spacing:-.02em}
+.header-right{display:flex;align-items:center;gap:10px}
+.user-chip{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--t2);background:var(--bg);border:1px solid var(--border);padding:6px 12px;border-radius:8px}
+.user-dot{width:7px;height:7px;background:var(--green-m);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.btn-sm{font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--t2);cursor:pointer;text-decoration:none;transition:all .15s;display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif}
+.btn-sm:hover{background:var(--bg);color:var(--t1)}
+/* TAB BAR */
+.tab-bar{background:var(--white);border-bottom:1px solid var(--border)}
+.tab-bar-inner{max-width:1200px;margin:0 auto;padding:0 32px;display:flex;gap:0}
+.tab{padding:14px 20px;font-size:14px;font-weight:600;color:var(--t3);background:none;border:none;cursor:pointer;position:relative;transition:color .15s;font-family:'Inter',sans-serif}
+.tab::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:transparent;border-radius:1px;transition:background .2s}
+.tab:hover{color:var(--t2)}
+.tab.active{color:var(--green)}
+.tab.active::after{background:var(--green)}
+/* MAIN */
+.main{max-width:1200px;margin:0 auto;padding:32px 32px 80px}
+.pane{display:none}
+.pane.active{display:block}
+/* MODULE CARDS */
+.module-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px}
+.module-card{background:var(--white);border:1.5px solid var(--border);border-radius:14px;padding:24px;text-decoration:none;color:inherit;display:block;position:relative;overflow:hidden;box-shadow:0 1px 4px rgba(15,23,42,.08);transition:all .25s cubic-bezier(.34,1.56,.64,1)}
+.module-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent,var(--green));border-radius:14px 14px 0 0}
+.module-card:hover{transform:translateY(-5px) scale(1.015);box-shadow:0 8px 28px rgba(15,23,42,.12)}
+.mc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.mc-tag{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);background:var(--bg);padding:3px 8px;border-radius:6px;border:1px solid var(--border)}
+.mc-status{font-size:11px;font-weight:600;padding:3px 8px;border-radius:100px}
+.mc-status.ok{background:var(--green-l);color:var(--green)}
+.mc-status.warn{background:var(--amber-l);color:var(--amber)}
+.mc-status.none{background:var(--bg);color:var(--t3);border:1px solid var(--border)}
+.mc-stat-val{font-size:32px;font-weight:900;letter-spacing:-.04em;line-height:1;margin-bottom:4px}
+.mc-stat-label{font-size:12px;color:var(--t3);margin-bottom:16px}
+.mc-meta{display:flex;flex-direction:column;gap:5px;margin-bottom:16px}
+.mc-meta-item{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3)}
+.mc-meta-item span{color:var(--t2);font-weight:500}
+.mc-action{font-size:13px;font-weight:600;color:var(--accent,var(--green));display:flex;align-items:center;gap:6px}
+/* SECTION HEADER */
+.sec-head{display:flex;align-items:center;gap:12px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin:28px 0 14px}
+.sec-head::after{content:'';flex:1;height:1px;background:var(--border)}
+/* TABLE */
+.tbl-wrap{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:auto;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--surface);padding:10px 14px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:var(--t3);letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;font-size:13px;border-bottom:1px solid var(--border);color:var(--t2)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface)}
+.td-mono{font-family:'JetBrains Mono',monospace;font-size:11px}
+.td-company{font-weight:600;color:var(--t1)}
+.td-period{color:var(--t1)}
+.good{color:var(--green);font-weight:700}
+.warn{color:var(--amber);font-weight:700}
+.bad{color:var(--red);font-weight:700}
+/* PILLS */
+.pill{display:inline-flex;align-items:center;gap:4px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;padding:3px 7px;border-radius:100px;letter-spacing:.04em;white-space:nowrap}
+.pill.blue{background:var(--blue-l);color:var(--blue)}
+.pill.green{background:var(--green-l);color:var(--green)}
+.pill.purple{background:var(--purple-l);color:var(--purple)}
+.pill.red{background:var(--red-l);color:var(--red)}
+.pill.amber{background:var(--amber-l);color:var(--amber)}
+/* FILTER */
+.filter-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.filter-input{background:var(--white);border:1.5px solid var(--border2);border-radius:8px;padding:8px 12px;font-size:13px;font-family:'Inter',sans-serif;color:var(--t1);outline:none;transition:border-color .15s;min-width:220px}
+.filter-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.1)}
+/* ADMIN */
+.users-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.user-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow)}
+.user-avatar{width:40px;height:40px;background:var(--blue-l);color:var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0}
+.user-name{font-weight:700;font-size:14px;color:var(--t1);margin-bottom:2px}
+.user-email{font-size:12px;color:var(--t3);margin-bottom:6px;font-family:'JetBrains Mono',monospace}
+.user-info{flex:1;min-width:0}
+/* ADD USER */
+.form-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:24px;box-shadow:0 1px 4px rgba(15,23,42,.08);margin-bottom:24px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-field label{display:block;font-size:12px;font-weight:600;color:var(--t1);margin-bottom:5px}
+.form-field input,.form-field select{width:100%;background:var(--white);border:1.5px solid var(--border2);border-radius:8px;padding:9px 12px;font-size:13px;font-family:'Inter',sans-serif;color:var(--t1);outline:none;transition:border-color .15s}
+.form-field input:focus,.form-field select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.1)}
+.btn-primary{background:var(--green);color:#fff;border:none;border-radius:8px;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+.btn-primary:hover{background:#15803d}
+/* RECURRING ISSUES */
+.issues-section{margin-top:28px}
+.issues-grid{display:grid;gap:10px;margin-top:12px}
+.issue-card{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:16px 18px;display:flex;align-items:flex-start;gap:14px;box-shadow:var(--shadow);transition:border-color .15s}
+.issue-card:hover{border-color:#b8cce0}
+.issue-card.sev-HIGH  {border-left:4px solid var(--red)}
+.issue-card.sev-MEDIUM{border-left:4px solid var(--amber)}
+.issue-card.sev-LOW   {border-left:4px solid var(--green)}
+.issue-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.issue-icon.HIGH  {background:var(--red-l)}
+.issue-icon.MEDIUM{background:var(--amber-l)}
+.issue-icon.LOW   {background:var(--green-l)}
+.issue-body{flex:1;min-width:0}
+.issue-title{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.issue-desc{font-size:12px;color:var(--t2);line-height:1.6;margin-bottom:6px}
+.issue-meta{display:flex;gap:8px;flex-wrap:wrap}
+.issue-tag{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;padding:2px 7px;border-radius:5px;border:1px solid transparent}
+.issue-tag.mod-bank   {background:var(--blue-l);color:var(--blue);border-color:#bfdbfe}
+.issue-tag.mod-payment{background:var(--purple-l);color:var(--purple);border-color:#ddd6fe}
+.issue-tag.occ        {background:var(--bg);color:var(--t3);border-color:var(--border)}
+.issue-tag.sev-HIGH   {background:var(--red-l);color:var(--red);border-color:#fecaca}
+.issue-tag.sev-MEDIUM {background:var(--amber-l);color:var(--amber);border-color:#fde68a}
+.issue-empty{text-align:center;padding:28px 16px;color:var(--t3);font-size:13px}
+.issue-empty-icon{font-size:28px;margin-bottom:8px;opacity:.5}
+.skeleton{background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:8px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.trend-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--shadow)}
+.trend-title{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:4px}
+.trend-sub{font-size:11px;color:var(--t3);margin-bottom:16px}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:90px}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.bar-val{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--t3);writing-mode:vertical-rl}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:opacity .2s;cursor:default}
+.bar:hover{opacity:1 !important}
+.bar-label{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--t3)}
+/* EMPTY */
+.empty-state{padding:48px 24px;text-align:center;color:var(--t3)}
+.empty-icon{font-size:32px;margin-bottom:10px}
+.empty-text{font-size:14px}
+/* DL BTN */
+.dl-btn{background:var(--green-l);color:var(--green);border:1px solid #bbf7d0;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;font-family:'JetBrains Mono',monospace}
+.dl-btn:hover{background:var(--green);color:#fff}
+/* CONTACT */
+.contact-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:28px;box-shadow:var(--shadow);max-width:560px}
+.msg-alert{padding:10px 14px;border-radius:8px;font-size:13px;font-weight:500;margin-top:12px}
+.msg-success{background:var(--green-l);color:var(--green);border:1px solid #bbf7d0}
+.msg-error{background:var(--red-l);color:var(--red);border:1px solid #fecaca}
+textarea{width:100%;background:var(--white);border:1.5px solid var(--border2);border-radius:8px;padding:10px 12px;font-size:13px;font-family:'Inter',sans-serif;color:var(--t1);outline:none;resize:vertical;transition:border-color .15s}
+textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.1)}
+/* FOOTER */
+.footer{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-top:1px solid var(--border);text-align:center;padding:10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);letter-spacing:.06em;z-index:99}
+@media(max-width:900px){.module-grid{grid-template-columns:1fr}.trend-grid{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.main{padding:24px 16px 80px}.header-inner{padding:0 16px}.tab-bar-inner{padding:0 16px;overflow-x:auto}}
+
+/* ── UI Enhancements ─────────────────────────────────────────────────────── */
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,#c8d4e0 1px,transparent 1px);background-size:28px 28px;opacity:.35;pointer-events:none;z-index:0}
+header,\.tab-bar{position:relative;z-index:10}
+\.main{position:relative;z-index:1}
+
+/* Glassmorphism module cards */
+\.module-card{background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border:1px solid rgba(221,227,238,.8)}
+\.module-card:hover{background:rgba(255,255,255,.97)}
+
+/* Animated stat values */
+@keyframes countUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+\.mc-stat-val{animation:countUp .5s ease both}
+
+/* Table row hover glow */
+tr:hover td{background:rgba(34,197,94,.04)!important}
+
+/* Pill animations */
+\.pill{transition:transform .15s,box-shadow .15s}
+\.pill:hover{transform:scale(1.06);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+
+/* Fade-in for panes */
+\.pane.active{animation:fadeIn .3s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Tab active underline animation */
+\.tab.active::after{transition:all .25s cubic-bezier(.4,0,.2,1)}
+
+/* Better empty states */
+\.empty-state{background:rgba(248,250,252,.8);border-radius:12px;border:1px dashed var(--border2)}
+
+/* Card top-bar accent colours */
+\.module-card[style*="--accent:#16a34a"]{border-top:3px solid #16a34a}
+\.module-card[style*="--accent:#2563eb"]{border-top:3px solid #2563eb}
+\.module-card[style*="--accent:#7c3aed"]{border-top:3px solid #7c3aed}
+
+/* Table improvements */
+\.tbl-wrap{border-radius:14px;overflow:hidden}
+thead tr{background:var(--surface)}
+th{font-size:9.5px;letter-spacing:.08em}
+
+/* Trend bars */
+\.bar{min-height:4px;cursor:pointer}
+\.bar-col:hover .bar{opacity:.85;transform:scaleY(1.04);transform-origin:bottom}
+\.bar-col{transition:transform .2s}
+
+
+/* ── UI Enhancements ─────────────────────────────────────────────────────── */
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,#c8d4e0 1px,transparent 1px);background-size:28px 28px;opacity:.35;pointer-events:none;z-index:0}
+header,.tab-bar{position:relative;z-index:10}
+.main{position:relative;z-index:1}
+.module-card{background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border:1px solid rgba(221,227,238,.8)}
+.module-card:hover{background:rgba(255,255,255,.97)}
+@keyframes countUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.mc-stat-val{animation:countUp .5s ease both}
+tr:hover td{background:rgba(34,197,94,.04)!important}
+.pill{transition:transform .15s,box-shadow .15s}
+.pill:hover{transform:scale(1.06);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.pane.active{animation:fadeIn .3s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.tab.active::after{transition:all .25s cubic-bezier(.4,0,.2,1)}
+.empty-state{background:rgba(248,250,252,.8);border-radius:12px;border:1px dashed var(--border2)}
+.tbl-wrap{border-radius:14px;overflow:hidden}
+thead tr{background:var(--surface)}
+th{font-size:9.5px;letter-spacing:.08em}
+.bar{min-height:4px;cursor:pointer}
+.user-chip{cursor:pointer;transition:background .15s}
+.user-chip:hover{background:var(--border)!important}
+
+.issues-panel{background:var(--white);border:1px solid var(--border);border-radius:13px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:28px}
+.issues-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--surface)}
+.issues-title{font-size:13px;font-weight:700;color:var(--t1);display:flex;align-items:center;gap:8px}
+.issues-subtitle{font-size:11px;color:var(--t3);font-family:'JetBrains Mono',monospace}
+.issues-list{display:flex;flex-direction:column}
+.issue-row{display:flex;align-items:flex-start;gap:14px;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .15s}
+.issue-row:last-child{border-bottom:none}
+.issue-row:hover{background:#fafbfd}
+.issue-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.issue-icon-high{background:var(--red-l)}.issue-icon-medium{background:var(--amber-l)}.issue-icon-low{background:var(--green-l)}
+.issue-body{flex:1;min-width:0}
+.issue-desc{font-size:12px;color:var(--t2);line-height:1.55;margin-bottom:5px}
+.issue-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.issue-tag{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;padding:2px 7px;border-radius:4px;border:1px solid transparent}
+.tag-high{background:var(--red-l);color:var(--red);border-color:#fecaca}
+.tag-medium{background:var(--amber-l);color:var(--amber);border-color:#fde68a}
+.tag-low{background:var(--green-l);color:var(--green);border-color:#bbf7d0}
+.tag-module{background:var(--blue-l);color:var(--blue);border-color:#bfdbfe}
+.tag-occ{background:var(--bg);color:var(--t3);border-color:var(--border)}
+.issue-periods{font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<script src="/static/sidebar.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="/" class="logo">
+      <div class="logo-mark">FR</div>
+      <div class="logo-name">FinRecon</div>
+    </a>
+    <div class="header-right">
+      <a href="/profile" class="user-chip" style="text-decoration:none;cursor:pointer" title="View Profile">
+        <div class="user-dot"></div>
+        <span id="userChipName">Loading...</span>
+      </a>
+      <a href="/profile" class="btn-sm">👤 Profile</a>
+      <button class="btn-sm" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <div class="tab-bar-inner">
+    <button class="tab active" onclick="showTab('overview')">Overview</button>
+    <button class="tab" onclick="showTab('bank-history')">Bank History</button>
+    <button class="tab" onclick="showTab('payment-history')">Payment History</button>
+    <button class="tab" onclick="showTab('gst-history')">GST History</button>
+    <button class="tab" onclick="showTab('trends')">Trends</button>
+    <button class="tab" id="adminTab" onclick="showTab('admin')" style="display:none">Admin</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- OVERVIEW -->
+  <div class="pane active" id="pane-overview">
+    <div class="module-grid" id="moduleGrid">
+      <div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">⏳</div><div class="empty-text">Loading dashboard...</div></div>
+    </div>
+    <div id="recurringSection" style="display:none">
+      <div class="sec-head">Recurring Issues <span id="recurringBadge" style="font-size:10px;font-family:'JetBrains Mono',monospace;padding:2px 7px;border-radius:4px;margin-left:6px;vertical-align:middle"></span></div>
+      <div class="issues-panel">
+        <div class="issues-header">
+          <div class="issues-title">&#9888; Patterns repeating across multiple periods</div>
+          <div class="issues-subtitle" id="recurringMeta"></div>
+        </div>
+        <div class="issues-list" id="issuesList"></div>
+      </div>
+    </div>
+
+    <div class="sec-head">Recent Activity</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Module</th><th>Period</th><th>Company</th><th>Result</th><th>Run By</th><th>Date</th><th></th></tr></thead>
+        <tbody id="recentTable"><tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🚀</div><div class="empty-text">No reconciliation runs yet.</div></div></td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- RECURRING ISSUES PANEL -->
+    <div class="issues-section" id="issuesSection">
+      <div class="sec-head">Recurring Issues <span id="issuesBadge" style="display:none;margin-left:6px;background:var(--red-l);color:var(--red);font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;letter-spacing:.04em"></span></div>
+      <div class="issues-grid" id="issuesGrid">
+        <div style="height:52px" class="skeleton"></div>
+        <div style="height:52px" class="skeleton"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BANK HISTORY -->
+  <div class="pane" id="pane-bank-history">
+    <div class="sec-head">Bank Reconciliation History</div>
+    <div class="filter-row">
+      <input class="filter-input" id="bankSearch" placeholder="Search company or period..." oninput="filterBankTable()">
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Run ID</th><th>Period</th><th>Company</th><th>Match Rate</th><th>Transactions</th><th>Unmatched Bank</th><th>Closing Balance</th><th>Run By</th><th>Date</th><th></th></tr></thead>
+        <tbody id="bankTable"><tr><td colspan="10"><div class="empty-state"><div class="empty-icon">🏦</div><div class="empty-text">No bank recon runs yet.</div></div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAYMENT HISTORY -->
+  <div class="pane" id="pane-payment-history">
+    <div class="sec-head">Payment Reconciliation History</div>
+    <div class="filter-row">
+      <input class="filter-input" id="paymentSearch" placeholder="Search company or period..." oninput="filterPaymentTable()">
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Run ID</th><th>Period</th><th>Company</th><th>Collected</th><th>Invoices</th><th>Outstanding</th><th>Probable</th><th>Run By</th><th>Date</th><th></th></tr></thead>
+        <tbody id="paymentTable"><tr><td colspan="10"><div class="empty-state"><div class="empty-icon">💳</div><div class="empty-text">No payment recon runs yet.</div></div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- GST HISTORY -->
+  <div class="pane" id="pane-gst-history">
+    <div class="sec-head">GST / IMS Reconciliation History</div>
+    <div class="filter-row">
+      <input class="filter-input" id="gstSearch" placeholder="Search GSTIN or period..." oninput="filterGstTable()">
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Run ID</th><th>Period</th><th>GSTIN</th><th>Matched</th><th>ITC Risk</th><th>Total Tax</th><th>Run By</th><th>Date</th><th></th></tr></thead>
+        <tbody id="gstTable"><tr><td colspan="9"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No GST recon runs yet. <a href="/gst" style="color:var(--purple)">Run your first →</a></div></div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TRENDS -->
+  <div class="pane" id="pane-trends">
+    <div class="sec-head">Reconciliation Trends</div>
+    <div class="trend-grid">
+      <div class="trend-card"><div class="trend-title">Bank Match Rate</div><div class="trend-sub">% matched over time</div><div class="bar-chart" id="bankTrendChart"></div></div>
+      <div class="trend-card"><div class="trend-title">Unmatched Bank Entries</div><div class="trend-sub">Entries needing action</div><div class="bar-chart" id="unmatchedTrendChart"></div></div>
+      <div class="trend-card"><div class="trend-title">Collections (₹)</div><div class="trend-sub">Total collected via gateways</div><div class="bar-chart" id="collectionTrendChart"></div></div>
+      <div class="trend-card"><div class="trend-title">Gateway Gap (₹)</div><div class="trend-sub">Difference between gateway & books</div><div class="bar-chart" id="gapTrendChart"></div></div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="pane" id="pane-admin">
+    <!-- PENDING APPROVALS (super admin only) -->
+    <div id="pendingSection" style="display:none">
+      <div class="sec-head" style="color:var(--amber)">⏳ Pending Approvals</div>
+      <div id="pendingGrid" class="users-grid" style="margin-bottom:28px"></div>
+    </div>
+
+    <!-- COMPANIES (super admin only) -->
+    <div id="companiesSection" style="display:none">
+      <div class="sec-head">Companies</div>
+      <div class="tbl-wrap" style="margin-bottom:28px">
+        <table><thead><tr><th>Company</th><th>Users</th><th>Status</th><th>Created</th></tr></thead>
+        <tbody id="companiesTable"></tbody></table>
+      </div>
+    </div>
+
+    <div class="sec-head">Add User</div>
+    <div class="form-card">
+      <div class="form-row">
+        <div class="form-field"><label>Full Name</label><input type="text" id="newName" placeholder="Name"></div>
+        <div class="form-field"><label>Email</label><input type="email" id="newEmail" placeholder="email@company.com"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Password</label><input type="password" id="newPassword" placeholder="Temporary password"></div>
+        <div class="form-field"><label>Role</label>
+          <select id="newRole">
+            <option value="viewer">Viewer — Read only</option>
+            <option value="user">User — Run reconciliations</option>
+            <option value="company_admin">Company Admin — Full access</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="addUser()">Add User</button>
+      <div id="addUserMsg" style="display:none;margin-top:10px;font-size:13px;font-weight:600"></div>
+    </div>
+
+    <div class="sec-head">Team Members</div>
+    <div class="users-grid" id="usersGrid"></div>
+
+    <!-- ERROR LOG (super admin only) -->
+    <div id="errorLogSection" style="display:none">
+      <div class="sec-head" style="margin-top:32px;color:var(--red)">⚠ Error Log</div>
+      <div class="tbl-wrap" style="margin-bottom:28px">
+        <table><thead><tr><th>Time</th><th>Module</th><th>Error</th><th>User</th><th>Company</th></tr></thead>
+        <tbody id="errorLogTable"><tr><td colspan="5"><div class="empty-state">No errors logged</div></td></tr></tbody></table>
+      </div>
+    </div>
+
+    <div class="sec-head" style="margin-top:32px">Support / Contact</div>
+    <div class="contact-card">
+      <div class="form-row">
+        <div class="form-field"><label>Name</label><input type="text" id="contactName" placeholder="Your name"></div>
+        <div class="form-field"><label>Email</label><input type="email" id="contactEmail" placeholder="your@email.com"></div>
+      </div>
+      <div class="form-field" style="margin-bottom:12px"><label>Type</label>
+        <select id="contactType"><option value="bug">Bug Report</option><option value="feature">Feature Request</option><option value="question">Question</option><option value="other">Other</option></select>
+      </div>
+      <div class="form-field" style="margin-bottom:12px"><label>Message</label><textarea id="contactMessage" rows="4" placeholder="Describe your issue or request..."></textarea></div>
+      <button class="btn-primary" onclick="submitContact()">Send Message</button>
+      <div id="contactError" class="msg-alert msg-error" style="display:none"></div>
+      <div id="contactSuccess" class="msg-alert msg-success" style="display:none">✓ Message sent successfully</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">© 2026 FinRecon &nbsp;·&nbsp; Proprietary &amp; Confidential</div>
+
+<script>
+let currentUser=null,bankRuns=[],paymentRuns=[],gstRuns=[];
+
+async function init(){
+  try{const res=await fetch('/api/auth/me');if(!res.ok){window.location.href='/login';return;}currentUser=await res.json();document.getElementById('userChipName').textContent=currentUser.name+' · '+currentUser.role;if(['super_admin','company_admin','viewer'].includes(currentUser.role)){document.getElementById('adminTab').style.display='block';}}catch(e){window.location.href='/login';return;}
+  loadAll();
+}
+
+async function doLogout(){await fetch('/api/auth/logout',{method:'POST'});window.location.href='/login';}
+
+function showTab(name){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('pane-'+name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if(name==='bank-history'&&bankRuns.length)renderBankTable(bankRuns);
+  if(name==='payment-history'&&paymentRuns.length)renderPaymentTable(paymentRuns);
+  if(name==='gst-history'&&gstRuns.length)renderGstTable(gstRuns);
+  if(name==='trends')loadTrends();
+  if(name==='admin')loadUsers();
+}
+
+async function loadAll(){await Promise.all([loadDashboard(),loadBankHistory(),loadPaymentHistory(),loadGstHistory(),loadRecurringIssues()]);}
+
+async function loadDashboard(){
+  try{const res=await fetch('/api/dashboard');const data=await res.json();renderModuleCards(data);renderRecentTable(data);}
+  catch(e){document.getElementById('moduleGrid').innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">⚠️</div><div class="empty-text">Could not load dashboard</div></div>';}
+}
+
+async function loadRecurringIssues(){
+  try{
+    const res=await fetch('/api/recurring-issues');
+    if(!res.ok){renderIssues([]);return;}
+    const d=await res.json();
+    renderIssues(d.issues||[]);
+  }catch(e){renderIssues([]);}
+}
+
+function renderIssues(issues){
+  const grid  = document.getElementById('issuesGrid');
+  const badge = document.getElementById('issuesBadge');
+  if(!grid)return;
+
+  const highCount = issues.filter(i=>i.severity==='HIGH').length;
+  if(issues.length>0){
+    badge.style.display='inline';
+    badge.textContent = highCount>0 ? `${highCount} HIGH` : `${issues.length} FOUND`;
+    badge.style.background = highCount>0 ? 'var(--red-l)' : 'var(--amber-l)';
+    badge.style.color       = highCount>0 ? 'var(--red)'   : 'var(--amber)';
+    badge.style.borderColor = highCount>0 ? '#fecaca'      : '#fde68a';
+  } else {
+    badge.style.display='none';
+  }
+
+  if(!issues.length){
+    grid.innerHTML=`<div class="issue-empty">
+      <div class="issue-empty-icon">✅</div>
+      <div>No recurring issues detected across the last 6 periods.</div>
+    </div>`;
+    return;
+  }
+
+  const sevIcon = s => s==='HIGH'?'⚠️':s==='MEDIUM'?'🔔':'ℹ️';
+  const modTag  = m => `<span class="issue-tag mod-${(m||'').toLowerCase()}">${m||'—'}</span>`;
+  const sevTag  = s => `<span class="issue-tag sev-${s}">${s}</span>`;
+  const occTag  = n => `<span class="issue-tag occ">${n}× in history</span>`;
+  const periodTag = (arr) => arr && arr.length
+    ? `<span class="issue-tag occ">${arr.slice(0,3).join(' · ')}${arr.length>3?' …':''}</span>`
+    : '';
+
+  const trendArrow = t => t==='worsening'
+    ? `<span style="color:var(--red);font-size:11px;font-weight:700">↘ Worsening</span>`
+    : t==='improving'
+    ? `<span style="color:var(--green);font-size:11px;font-weight:700">↗ Improving</span>`
+    : '';
+
+  grid.innerHTML = issues.map(issue => `
+    <div class="issue-card sev-${issue.severity}">
+      <div class="issue-icon ${issue.severity}">${sevIcon(issue.severity)}</div>
+      <div class="issue-body">
+        <div class="issue-title">
+          ${esc(issue.description.split('—')[0].trim())}
+          ${trendArrow(issue.trend_direction)}
+        </div>
+        <div class="issue-desc">${esc(issue.description.split('—').slice(1).join('—').trim())}</div>
+        <div class="issue-meta">
+          ${modTag(issue.module)}
+          ${sevTag(issue.severity)}
+          ${occTag(issue.occurrences)}
+          ${periodTag(issue.periods_affected)}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+async function loadBankHistory(){try{const res=await fetch('/api/history/bank');const d=await res.json();bankRuns=d.runs||[];renderBankTable(bankRuns);}catch(e){}}
+async function loadPaymentHistory(){try{const res=await fetch('/api/history/payment');const d=await res.json();paymentRuns=d.runs||[];renderPaymentTable(paymentRuns);}catch(e){}}
+async function loadGstHistory(){try{const res=await fetch('/api/history/gst');const d=await res.json();gstRuns=d.runs||[];renderGstTable(gstRuns);}catch(e){}}
+
+async function loadRecurringIssues(){
+  try{
+    const res=await fetch('/api/recurring-issues');
+    if(!res.ok)return;
+    const d=await res.json();
+    renderRecurringIssues(d.issues||[]);
+  }catch(e){}
+}
+
+function renderRecurringIssues(issues){
+  const section=document.getElementById('recurringSection');
+  if(!issues.length){section.style.display='none';return;}
+  section.style.display='block';
+  const badge=document.getElementById('recurringBadge');
+  const highN=issues.filter(i=>i.severity==='HIGH').length;
+  badge.textContent=issues.length+' issue'+(issues.length!==1?'s':'');
+  badge.style.background=highN>0?'var(--red-l)':'var(--amber-l)';
+  badge.style.color=highN>0?'var(--red)':'var(--amber)';
+  const lastPeriod=issues[0]&&issues[0].last_seen_period||'';
+  document.getElementById('recurringMeta').textContent=
+    (lastPeriod?'Last: '+lastPeriod+' \u00b7 ':'')+
+    highN+' HIGH \u00b7 '+issues.filter(i=>i.severity==='MEDIUM').length+' MEDIUM';
+  const ICONS={persistent_unmatched_bank:'&#127974;',persistent_unmatched_erp:'&#128202;',
+    worsening_match_rate:'&#128201;',recurring_deposit_diff:'&#11014;',
+    recurring_withdrawal_diff:'&#11015;',recurring_gateway_gap:'&#128179;',
+    recurring_outstanding_invoices:'&#128276;'};
+  document.getElementById('issuesList').innerHTML=issues.map(function(issue){
+    var sev=issue.severity||'MEDIUM';
+    var icon=ICONS[issue.issue_type]||'&#9888;';
+    var periods=(issue.periods_affected||[]).slice(0,4).join(' \u00b7 ');
+    var trend=issue.trend_direction==='worsening'
+      ?'<span style="color:var(--red);font-size:10px;font-family:\'JetBrains Mono\',monospace">&#9650; Worsening</span>'
+      :issue.trend_direction==='improving'
+        ?'<span style="color:var(--green);font-size:10px;font-family:\'JetBrains Mono\',monospace">&#9660; Improving</span>':'';
+    var module=(issue.module||'bank').toLowerCase().replace(' ','');
+    return '<div class="issue-row">'+
+      '<div class="issue-icon issue-icon-'+sev.toLowerCase()+'">'+icon+'</div>'+
+      '<div class="issue-body">'+
+        '<div class="issue-desc">'+esc(issue.description)+'</div>'+
+        '<div class="issue-meta">'+
+          '<span class="issue-tag tag-'+sev.toLowerCase()+'">'+sev+'</span>'+
+          '<span class="issue-tag tag-module">'+(issue.module||'Bank')+'</span>'+
+          '<span class="issue-tag tag-occ">'+issue.occurrences+' occurrence'+(issue.occurrences!==1?'s':'')+'</span>'+
+          trend+
+        '</div>'+
+        (periods?'<div class="issue-periods">Affected: '+esc(periods)+'</div>':'')+
+      '</div>'+
+      '<a href="/'+module+'" style="font-size:11px;font-weight:600;color:var(--blue);'+
+        'white-space:nowrap;text-decoration:none;padding:4px 8px;border-radius:6px;'+
+        'border:1px solid var(--blue-l);background:var(--blue-l);flex-shrink:0">Fix &#8594;</a>'+
+    '</div>';
+  }).join('');
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function renderModuleCards(data){
+  const bank=data.bank||null,payment=data.payment||null,gst=data.gst||null;
+  const cards=[
+    {tag:'Bank Recon',accent:'var(--blue)',href:'/bank',stat:bank?bank.match_rate+'%':'—',label:'Match Rate',status:bank?(bank.match_rate>=80?'ok':'warn'):'none',statusText:bank?(bank.match_rate>=80?'Healthy':'Needs Review'):'No runs yet',meta:bank?[{k:'PERIOD',v:bank.period},{k:'MATCHED',v:bank.matched_count},{k:'UNMATCHED',v:bank.unmatched_bank},{k:'CLOSING BAL',v:bank.closing_balance?'₹'+fmt(bank.closing_balance):'—'}]:[],action:'Run Bank Recon →'},
+    {tag:'Payment Recon',accent:'var(--green)',href:'/payment',stat:payment?'₹'+fmtCr(payment.total_collected_inr):'—',label:'Collected',status:payment?(payment.gateway_gap_inr>0?'warn':'ok'):'none',statusText:payment?(payment.gateway_gap_inr>0?'Gap Found':'Clean'):'No runs yet',meta:payment?[{k:'PERIOD',v:payment.period},{k:'GAP',v:payment.gateway_gap_inr?'₹'+fmt(payment.gateway_gap_inr):'0'}]:[],action:'Run Payment Recon →'},
+    {tag:'GST Recon',accent:'var(--purple)',href:'/gst',stat:gst?(gst.match_count||'—'):'—',label:gst?'Matched':'No runs yet',status:gst?'ok':'none',statusText:gst?'Last run available':'No runs yet',meta:gst?[{k:'PERIOD',v:gst.return_period||gst.period||'—'}]:[],action:'Run GST Recon →'},
+  ];
+  document.getElementById('moduleGrid').innerHTML=cards.map(c=>`
+    <a class="module-card" href="${c.href}" style="--accent:${c.accent}">
+      <div class="mc-header"><div class="mc-tag">${c.tag}</div><div class="mc-status ${c.status}">${c.statusText}</div></div>
+      <div class="mc-stat-val" style="color:${c.accent}">${c.stat}</div>
+      <div class="mc-stat-label">${c.label}</div>
+      <div class="mc-meta">${c.meta.map(m=>`<div class="mc-meta-item">${m.k}: <span>${m.v}</span></div>`).join('')}</div>
+      <div class="mc-action">${c.action}</div>
+    </a>`).join('');
+}
+
+function renderRecentTable(data){
+  const rows=[];
+  if(data.bank)rows.push({mod:'<span class="pill blue">BANK</span>',period:data.bank.period,company:data.bank.company,rate:data.bank.match_rate+'%',rc:data.bank.match_rate>=80?'good':'warn',by:data.bank.run_by_name||'—',date:fmtDate(data.bank.run_date)});
+  if(data.payment)rows.push({mod:'<span class="pill green">PAYMENT</span>',period:data.payment.period,company:data.payment.company,rate:'₹'+fmtCr(data.payment.total_collected_inr),rc:'',by:data.payment.run_by_name||'—',date:fmtDate(data.payment.run_date)});
+  if(data.gst)rows.push({mod:'<span class="pill purple">GST</span>',period:data.gst.return_period||data.gst.period||'—',company:data.gst.gstin||'—',rate:'—',rc:'',by:'—',date:fmtDate(data.gst.run_date)});
+  if(!rows.length){document.getElementById('recentTable').innerHTML='<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🚀</div><div class="empty-text">No reconciliation runs yet. Run your first one above.</div></div></td></tr>';return;}
+  document.getElementById('recentTable').innerHTML=rows.map(r=>`<tr><td>${r.mod}</td><td class="td-period td-mono">${r.period}</td><td class="td-company">${r.company}</td><td class="${r.rc}">${r.rate}</td><td class="td-mono">${r.by}</td><td class="td-mono">${r.date}</td><td></td></tr>`).join('');
+}
+
+function renderBankTable(runs){
+  if(!runs.length){document.getElementById('bankTable').innerHTML='<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">🏦</div><div class="empty-text">No bank recon runs yet. <a href="/bank" style="color:var(--blue)">Run your first →</a></div></div></td></tr>';return;}
+  document.getElementById('bankTable').innerHTML=runs.map(r=>`<tr><td class="td-mono" style="color:var(--t3)">${r.run_id}</td><td class="td-period td-mono">${r.period}</td><td class="td-company">${r.company}</td><td class="${rateClass(r.match_rate)}">${r.match_rate}%</td><td class="td-mono">${r.total_bank_txns}</td><td class="td-mono" style="color:${r.unmatched_bank>0?'var(--amber)':'var(--green)'}">${r.unmatched_bank}</td><td class="td-mono">${r.closing_balance?'₹'+fmt(r.closing_balance):'—'}</td><td class="td-mono">${r.run_by_name||'—'}</td><td class="td-mono">${fmtDate(r.run_date)}</td><td><button class="dl-btn" onclick="redownloadBank('${r.run_id}','${r.company}','${r.period}',event)">↓</button></td></tr>`).join('');
+}
+
+function filterBankTable(){const q=document.getElementById('bankSearch').value.toLowerCase();renderBankTable(bankRuns.filter(r=>r.company.toLowerCase().includes(q)||r.period.toLowerCase().includes(q)));}
+
+function renderPaymentTable(runs){
+  if(!runs.length){document.getElementById('paymentTable').innerHTML='<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">💳</div><div class="empty-text">No payment recon runs yet. <a href="/payment" style="color:var(--green)">Run your first →</a></div></div></td></tr>';return;}
+  document.getElementById('paymentTable').innerHTML=runs.map(r=>`<tr><td class="td-mono" style="color:var(--t3)">${r.run_id}</td><td class="td-period td-mono">${r.period}</td><td class="td-company">${r.company}</td><td class="td-mono" style="color:var(--green)">₹${fmtCr(r.total_collected_inr)}</td><td class="td-mono">${r.total_invoices}</td><td class="td-mono" style="color:${r.outstanding_invoices>0?'var(--amber)':'var(--green)'}">${r.outstanding_invoices}</td><td class="td-mono" style="color:${r.probable_matches_count>0?'var(--blue)':'var(--t3)'}">${r.probable_matches_count}</td><td class="td-mono">${r.run_by_name||'—'}</td><td class="td-mono">${fmtDate(r.run_date)}</td><td><button class="dl-btn" onclick="redownloadPayment('${r.run_id}','${r.company}','${r.period}')">↓</button></td></tr>`).join('');
+}
+
+function filterPaymentTable(){const q=document.getElementById('paymentSearch').value.toLowerCase();renderPaymentTable(paymentRuns.filter(r=>r.company.toLowerCase().includes(q)||r.period.toLowerCase().includes(q)));}
+
+function renderGstTable(runs){
+  if(!runs.length){document.getElementById('gstTable').innerHTML='<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No GST recon runs yet. <a href="/gst" style="color:var(--purple)">Run your first →</a></div></div></td></tr>';return;}
+  document.getElementById('gstTable').innerHTML=runs.map(r=>`<tr><td class="td-mono" style="color:var(--t3)">${r.run_id||'—'}</td><td class="td-period td-mono">${r.return_period||r.period||'—'}</td><td class="td-company">${r.gstin||'—'}</td><td class="td-mono good">${r.match_count??'—'}</td><td class="td-mono" style="color:${(r.itc_risk_count||0)>0?'var(--red)':'var(--green)'}">${r.itc_risk_count??'—'}</td><td class="td-mono">₹${fmt(r.total_tax||0)}</td><td class="td-mono">${r.run_by||'—'}</td><td class="td-mono">${fmtDate(r.run_date)}</td><td></td></tr>`).join('');
+}
+
+function filterGstTable(){const q=document.getElementById('gstSearch').value.toLowerCase();renderGstTable(gstRuns.filter(r=>(r.gstin||'').toLowerCase().includes(q)||(r.return_period||'').toLowerCase().includes(q)));}
+
+async function redownloadBank(runId,company,period,e){const btn=e.currentTarget;btn.textContent='...';try{const res=await fetch(`/api/history/bank/${runId}/download`);if(!res.ok)throw new Error('Download failed');const blob=await res.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Bank_Recon_${company.replace(/ /g,'_')}_${period.replace(/ /g,'_')}.xlsx`;a.click();URL.revokeObjectURL(a.href);}catch(err){alert('Download failed: '+err.message);}btn.textContent='↓';}
+
+async function redownloadPayment(runId,company,period){const btn=event.currentTarget;btn.textContent='...';try{const res=await fetch(`/api/history/payment/${runId}/download`);if(!res.ok)throw new Error('Download failed');const blob=await res.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Payment_Recon_${company.replace(/ /g,'_')}_${period.replace(/ /g,'_')}.xlsx`;a.click();URL.revokeObjectURL(a.href);}catch(e){alert('Download failed: '+e.message);}btn.textContent='↓';}
+
+async function loadTrends(){
+  const company=(bankRuns[0]||paymentRuns[0]||{}).company;
+  if(!company)return;
+  try{
+    const[bankRes,payRes]=await Promise.all([fetch(`/api/trend/bank?company=${encodeURIComponent(company)}`),fetch(`/api/trend/payment?company=${encodeURIComponent(company)}`)]);
+    const bankData=await bankRes.json();const payData=await payRes.json();
+    renderBarChart('bankTrendChart',bankData.trend,'match_rate','%','var(--blue)');
+    renderBarChart('unmatchedTrendChart',bankData.trend,'unmatched_bank','','var(--amber)');
+    renderBarChart('collectionTrendChart',payData.trend,'total_collected_inr','','var(--green)',true);
+    renderBarChart('gapTrendChart',payData.trend,'gateway_gap_inr','','var(--red)',true);
+  }catch(e){}
+}
+
+function renderBarChart(elId,data,field,suffix,color,isMoney=false){
+  const el=document.getElementById(elId);
+  if(!data||!data.length){el.innerHTML='<div class="empty-state" style="width:100%;font-size:11px">No data yet</div>';return;}
+  const vals=data.map(d=>parseFloat(d[field])||0);const maxV=Math.max(...vals)||1;
+  el.innerHTML=data.map((d,i)=>{const v=vals[i];const h=Math.max(4,Math.round((v/maxV)*72));const lbl=(d.period||'').split(' ')[0]?.substring(0,3)||'?';const disp=isMoney?fmtCr(v):(v+suffix);return`<div class="bar-col"><div class="bar-val">${disp}</div><div class="bar" style="height:${h}px;background:${color};opacity:.75"></div><div class="bar-label">${lbl}</div></div>`;}).join('');
+}
+
+async function loadUsers(){
+  const isSA=currentUser&&currentUser.role==='super_admin';
+  if(isSA){
+    document.getElementById('pendingSection').style.display='block';
+    document.getElementById('companiesSection').style.display='block';
+    document.getElementById('errorLogSection').style.display='block';
+    // Load pending
+    try{const pr=await fetch('/api/auth/pending');const pd=await pr.json();renderPending(pd.users||[]);}catch(e){}
+    // Load companies
+    try{const cr=await fetch('/api/auth/companies');const cd=await cr.json();document.getElementById('companiesTable').innerHTML=(cd.companies||[]).map(c=>`<tr><td class="td-company">${c.name}</td><td class="td-mono">${c.user_count}</td><td><span class="pill ${c.is_active?'green':'red'}">${c.is_active?'ACTIVE':'INACTIVE'}</span></td><td class="td-mono">${fmtDate(c.created_at)}</td></tr>`).join('')||'<tr><td colspan="4"><div class="empty-state">No companies yet</div></td></tr>';}catch(e){}
+    // Load error log
+    try{const er=await fetch('/api/admin/error-log');const ed=await er.json();const errs=ed.errors||[];document.getElementById('errorLogTable').innerHTML=errs.length?errs.map(e=>`<tr><td class="td-mono" style="color:var(--t3);font-size:10px">${fmtDate(e.occurred_at)}</td><td><span class="pill amber">${e.module||'?'}</span></td><td style="color:var(--red);font-size:12px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.error_type}: ${e.error_msg||''}</td><td class="td-mono">${e.user_email||'—'}</td><td class="td-mono">${e.company||'—'}</td></tr>`).join(''):'<tr><td colspan="5"><div class="empty-state">No errors logged ✓</div></td></tr>';}catch(e){}
+  }
+  // Load users
+  try{const res=await fetch('/api/auth/users');const data=await res.json();const roleColors={super_admin:'red',company_admin:'red',viewer:'purple',user:'blue'};document.getElementById('usersGrid').innerHTML=(data.users||[]).filter(u=>!u.deleted_at).map(u=>`<div class="user-card"><div class="user-avatar">${u.name[0].toUpperCase()}</div><div class="user-info"><div class="user-name">${u.name}</div><div class="user-email">${u.email}</div><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="pill ${roleColors[u.role]||'blue'}">${u.role.toUpperCase()}</span>${u.company_name?`<span class="pill blue" style="font-size:8px">${u.company_name}</span>`:''}</div></div><div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0"><button onclick="toggleUser(${u.id},this)" style="background:none;border:1px solid var(--border);padding:4px 9px;border-radius:6px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--t3);cursor:pointer">${u.is_active?'Deactivate':'Activate'}</button>${u.role!=='super_admin'?`<button onclick="deleteUser(${u.id},'${u.name}',this)" style="background:none;border:1px solid var(--red-l);padding:4px 9px;border-radius:6px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--red);cursor:pointer">Delete</button>`:''}</div></div>`).join('');}catch(e){}
+}
+
+function renderPending(users){
+  const el=document.getElementById('pendingGrid');
+  if(!users.length){el.innerHTML='<div style="font-size:13px;color:var(--t3);padding:12px 0">No pending registrations ✓</div>';return;}
+  el.innerHTML=users.map(u=>`<div class="user-card" style="border-color:var(--amber-l)"><div class="user-avatar" style="background:var(--amber-l);color:var(--amber)">${u.name[0].toUpperCase()}</div><div class="user-info"><div class="user-name">${u.name}</div><div class="user-email">${u.email}</div><div style="font-size:11px;color:var(--t3)">${u.company_name||'—'} · ${fmtDate(u.created_at)}</div></div><div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0"><button onclick="approveUser(${u.id},this)" style="background:var(--green);color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer">Approve</button><button onclick="rejectUser(${u.id},this)" style="background:none;border:1px solid var(--red-l);padding:5px 10px;border-radius:6px;font-size:11px;color:var(--red);cursor:pointer">Reject</button></div></div>`).join('');
+}
+
+async function approveUser(userId,btn){btn.textContent='...';try{const res=await fetch(`/api/auth/users/${userId}/approve`,{method:'POST'});if(res.ok){btn.closest('.user-card').remove();loadUsers();}else{btn.textContent='Approve';alert('Failed');}}catch(e){btn.textContent='Approve';}}
+
+async function rejectUser(userId,btn){const reason=prompt('Reason for rejection (optional):');btn.textContent='...';try{const res=await fetch(`/api/auth/users/${userId}/reject`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason:reason||''})});if(res.ok){btn.closest('.user-card').remove();}else{btn.textContent='Reject';}}catch(e){btn.textContent='Reject';}}
+
+async function deleteUser(userId,name,btn){if(!confirm(`Delete user "${name}"? Their data will be preserved but their account will be anonymised.`))return;btn.textContent='...';try{const res=await fetch(`/api/auth/users/${userId}`,{method:'DELETE'});if(res.ok)loadUsers();else{const d=await res.json();alert(d.detail||'Failed');btn.textContent='Delete';}}catch(e){btn.textContent='Delete';}}
+
+async function toggleUser(userId,btn){const orig=btn.textContent.trim();btn.textContent='...';try{const res=await fetch(`/api/auth/users/${userId}/toggle`,{method:'PATCH'});const d=await res.json();if(d.ok)loadUsers();else{alert(d.detail||'Failed');btn.textContent=orig;}}catch(e){btn.textContent=orig;}}
+
+async function submitContact(){
+  const name=(document.getElementById('contactName').value||'').trim();const email=(document.getElementById('contactEmail').value||'').trim();const type=document.getElementById('contactType').value;const message=(document.getElementById('contactMessage').value||'').trim();
+  const errEl=document.getElementById('contactError');errEl.style.display='none';
+  if(!name||!email||!message){errEl.textContent='Name, email and message are required';errEl.style.display='block';return;}
+  try{const res=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,type,message,from_user:currentUser?currentUser.email:'',company:currentUser?currentUser.company_name:''})});
+  if(res.ok){document.getElementById('contactSuccess').style.display='block';document.getElementById('contactName').value='';document.getElementById('contactEmail').value='';document.getElementById('contactMessage').value='';setTimeout(()=>{document.getElementById('contactSuccess').style.display='none';},6000);}
+  else{errEl.textContent='Failed to send — please try again';errEl.style.display='block';}}catch(e){errEl.textContent='Connection error';errEl.style.display='block';}
+}
+
+async function addUser(){
+  const name=document.getElementById('newName').value.trim();const email=document.getElementById('newEmail').value.trim();const password=document.getElementById('newPassword').value;const role=document.getElementById('newRole').value;const msgEl=document.getElementById('addUserMsg');
+  if(!name||!email||!password){msgEl.style.color='var(--red)';msgEl.textContent='All fields required';msgEl.style.display='block';return;}
+  try{const res=await fetch('/api/auth/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password,role})});
+  if(res.ok){msgEl.style.color='var(--green)';msgEl.textContent='✓ User '+name+' created';msgEl.style.display='block';document.getElementById('newName').value='';document.getElementById('newEmail').value='';document.getElementById('newPassword').value='';loadUsers();}
+  else{const err=await res.json();msgEl.style.color='var(--red)';msgEl.textContent=err.detail||'Failed to create user';msgEl.style.display='block';}}catch(e){msgEl.style.color='var(--red)';msgEl.textContent='Connection error';msgEl.style.display='block';}
+}
+
+function fmt(n){return Number(n).toLocaleString('en-IN',{maximumFractionDigits:0});}
+function fmtCr(n){n=parseFloat(n)||0;if(n>=10000000)return(n/10000000).toFixed(2)+' Cr';if(n>=100000)return(n/100000).toFixed(2)+' L';return fmt(n);}
+function fmtDate(s){if(!s)return'—';try{return new Date(s).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}catch(e){return s;}}
+function rateClass(r){r=parseFloat(r)||0;if(r>=80)return'good';if(r>=60)return'warn';return'bad';}
+
+init();
+
+// ── Idle session timeout (30 min sliding window) ─────────────────────────────
+(function(){
+  let _t=null;
+  const IDLE=30*60*1000;
+  function reset(){
+    clearTimeout(_t);
+    _t=setTimeout(()=>{
+      if(confirm('Your session will expire due to inactivity. Click OK to stay logged in.')){
+        fetch('/api/auth/me').catch(()=>{});reset();
+      }else{
+        fetch('/api/auth/logout',{method:'POST'}).finally(()=>{window.location.href='/login';});
+      }
+    },IDLE-60000);
+  }
+  ['click','keydown','mousemove','touchstart'].forEach(e=>document.addEventListener(e,reset,{passive:true}));
+  reset();
+})();
+</script>
+</body>
+</html>

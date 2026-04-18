@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — FinRecon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#e8edf5;--surface:#f2f5fa;--white:#ffffff;--border:#dde3ee;--border2:#c8d0e0;--t1:#0f172a;--t2:#475569;--t3:#94a3b8;--green:#16a34a;--green-l:#dcfce7;--green-m:#22c55e;--red:#dc2626;--red-l:#fee2e2;--shadow-md:0 8px 32px rgba(15,23,42,.1),0 1px 4px rgba(15,23,42,.06)}
+html,body{height:100%;background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,#c8d4e0 1px,transparent 1px);background-size:28px 28px;opacity:.4;pointer-events:none}
+.page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px 80px;position:relative;z-index:1}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:36px}
+.logo-mark{width:38px;height:38px;background:linear-gradient(135deg,var(--green),#14532d);box-shadow:0 2px 8px rgba(22,163,74,.3);color:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600}
+.logo-wrap{display:flex;flex-direction:column;gap:1px}
+.logo-name{font-size:18px;font-weight:800;color:var(--t1);letter-spacing:-.025em;line-height:1}
+.logo-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+.card{background:var(--white);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-md);width:100%;max-width:420px;overflow:hidden;animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.tab-row{display:flex;border-bottom:1px solid var(--border);background:var(--bg)}
+.tab-btn{flex:1;padding:14px;font-size:14px;font-weight:600;background:none;border:none;cursor:pointer;color:var(--t3);transition:all .2s;position:relative}
+.tab-btn::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;border-radius:1px;background:transparent;transition:background .2s}
+.tab-btn.active-login,.tab-btn.active-register{color:var(--green)}
+.tab-btn.active-login::after,.tab-btn.active-register::after{background:var(--green)}
+.tab-btn:hover:not(.active-login):not(.active-register){color:var(--t1);background:var(--white)}
+.pane{padding:28px}
+.pane-head{margin-bottom:24px}
+.pane-title{font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--t1);margin-bottom:4px}
+.pane-sub{font-size:13px;color:var(--t2)}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--t1);margin-bottom:6px}
+.field input{width:100%;background:var(--white);border:1.5px solid var(--border2);border-radius:9px;padding:11px 14px;font-size:14px;font-family:'Inter',sans-serif;color:var(--t1);outline:none;transition:border-color .15s,box-shadow .15s}
+.field input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.12)}
+.field input::placeholder{color:var(--t3)}
+.forgot-link{display:block;text-align:right;font-size:12px;color:var(--t3);text-decoration:none;margin-top:-8px;margin-bottom:16px;transition:color .15s}
+.forgot-link:hover{color:var(--green)}
+.btn-primary{width:100%;padding:12px;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Inter',sans-serif}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover:not(:disabled){background:#15803d;transform:translateY(-1px);box-shadow:0 4px 16px rgba(22,163,74,.3)}
+.btn-green:disabled{opacity:.5;cursor:not-allowed}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.alert{display:none;padding:10px 13px;border-radius:8px;font-size:13px;font-weight:500;margin-bottom:14px;align-items:center;gap:7px}
+.alert.show{display:flex}
+.alert-error{background:var(--red-l);color:var(--red);border:1px solid #fecaca}
+.alert-success{background:var(--green-l);color:var(--green);border:1px solid #bbf7d0}
+.back-link{background:none;border:none;color:var(--t3);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0;margin-bottom:20px;transition:color .15s;font-family:'Inter',sans-serif}
+.back-link:hover{color:var(--green)}
+.footer{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-top:1px solid var(--border);text-align:center;padding:10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);letter-spacing:.06em;z-index:99}
+</style>
+</head>
+<body>
+<div class="page">
+  <a href="/" class="logo">
+    <div class="logo-mark">FR</div>
+    <div class="logo-wrap">
+      <div class="logo-name">FinRecon</div>
+      <div class="logo-sub">FinRecon</div>
+    </div>
+  </a>
+  <div class="card">
+    <div class="tab-row" id="tabRow">
+      <button class="tab-btn active-login" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+      <button class="tab-btn" id="tabRegister" onclick="switchTab('register')">Create Account</button>
+    </div>
+    <div id="paneLogin" class="pane">
+      <div class="pane-head"><div class="pane-title">Welcome back</div><div class="pane-sub">Sign in to your workspace</div></div>
+      <div class="alert alert-error" id="loginError"></div>
+      <div class="field"><label>Email address</label><input type="email" id="email" placeholder="you@company.com" autocomplete="email"></div>
+      <div class="field"><label>Password</label><input type="password" id="password" placeholder="••••••••" autocomplete="current-password"></div>
+      <a href="#" class="forgot-link" onclick="showPane('forgot');return false">Forgot password?</a>
+      <button class="btn-primary btn-green" id="loginBtn" onclick="doLogin()">Sign In</button>
+    </div>
+    <div id="paneRegister" class="pane" style="display:none">
+      <div class="pane-head"><div class="pane-title">Create workspace</div><div class="pane-sub">Set up your company account</div></div>
+      <div class="alert alert-error" id="regError"></div>
+      <div class="field"><label>Your name</label><input type="text" id="regName" placeholder="Full name"></div>
+      <div class="field"><label>Work email</label><input type="email" id="regEmail" placeholder="you@company.com"></div>
+      <div class="field"><label>Company name</label><input type="text" id="regCompany" placeholder="e.g. FinRecon"></div>
+      <div class="field" style="margin-bottom:20px"><label>Password</label><input type="password" id="regPassword" placeholder="Min. 8 characters"></div>
+      <button class="btn-primary btn-green" id="regBtn" onclick="doRegister()">Create My Workspace</button>
+    </div>
+    <div id="paneForgot" class="pane" style="display:none">
+      <button class="back-link" onclick="showPane('login')">← Back to Sign In</button>
+      <div class="pane-head"><div class="pane-title">Reset password</div><div class="pane-sub">We'll email you a temporary password</div></div>
+      <div class="alert alert-error" id="forgotError"></div>
+      <div class="alert alert-success" id="forgotSuccess">✓ A new temporary password has been sent to your email</div>
+      <div class="field" style="margin-bottom:20px"><label>Email address</label><input type="email" id="forgotEmail" placeholder="you@company.com"></div>
+      <button class="btn-primary btn-green" id="forgotBtn" onclick="doForgot()">Send New Password</button>
+    </div>
+  </div>
+</div>
+<div class="footer">© 2026 FinRecon &nbsp;·&nbsp; Proprietary &amp; Confidential</div>
+<script>
+const ALL_PANES=['paneLogin','paneRegister','paneForgot'];
+function showPane(name){ALL_PANES.forEach(id=>{document.getElementById(id).style.display='none';});document.getElementById('pane'+name.charAt(0).toUpperCase()+name.slice(1)).style.display='block';const tabRow=document.getElementById('tabRow');if(name==='login'||name==='register'){tabRow.style.display='flex';document.getElementById('tabLogin').className='tab-btn'+(name==='login'?' active-login':'');document.getElementById('tabRegister').className='tab-btn'+(name==='register'?' active-register':'');}else{tabRow.style.display='none';}}
+function switchTab(tab){showPane(tab);}
+async function checkSession(){try{const res=await fetch('/api/auth/me');if(res.ok)window.location.href='/dashboard';}catch(e){}}
+async function doLogin(){const email=document.getElementById('email').value.trim();const password=document.getElementById('password').value;const btn=document.getElementById('loginBtn');const errEl=document.getElementById('loginError');errEl.classList.remove('show');if(!email||!password){errEl.textContent='Email and password are required';errEl.classList.add('show');return;}btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Signing in...';try{const res=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});if(res.ok){window.location.href='/dashboard';}else{const err=await res.json();errEl.textContent=err.detail||'Invalid email or password';errEl.classList.add('show');btn.disabled=false;btn.innerHTML='Sign In';}}catch(e){errEl.textContent='Connection error — is the server running?';errEl.classList.add('show');btn.disabled=false;btn.innerHTML='Sign In';}}
+async function doRegister(){const name=document.getElementById('regName').value.trim();const email=document.getElementById('regEmail').value.trim();const company=document.getElementById('regCompany').value.trim();const password=document.getElementById('regPassword').value;const btn=document.getElementById('regBtn');const errEl=document.getElementById('regError');errEl.classList.remove('show');if(!name||!email||!company||!password){errEl.textContent='All fields are required';errEl.classList.add('show');return;}btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Submitting...';try{const res=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password,company_name:company})});if(res.ok){// Show pending approval message — no auto-login
+document.getElementById('paneRegister').innerHTML=`<div style="text-align:center;padding:12px 0"><div style="font-size:36px;margin-bottom:16px">📬</div><div style="font-size:18px;font-weight:800;color:var(--t1);margin-bottom:10px">Registration submitted!</div><p style="font-size:14px;color:var(--t2);line-height:1.7;margin-bottom:20px">Your workspace for <strong>${company}</strong> is pending approval.<br>You'll receive an email at <strong>${email}</strong> once approved.</p><button class="btn-primary btn-green" onclick="switchTab('login')" style="width:auto;padding:10px 24px">Back to Sign In</button></div>`;}else{const err=await res.json();errEl.textContent=err.detail||'Registration failed';errEl.classList.add('show');btn.disabled=false;btn.innerHTML='Create My Workspace';}}catch(e){errEl.textContent='Connection error';errEl.classList.add('show');btn.disabled=false;btn.innerHTML='Create My Workspace';}}
+async function doForgot(){const email=document.getElementById('forgotEmail').value.trim();const btn=document.getElementById('forgotBtn');const errEl=document.getElementById('forgotError');const sucEl=document.getElementById('forgotSuccess');errEl.classList.remove('show');sucEl.classList.remove('show');if(!email){errEl.textContent='Please enter your email address';errEl.classList.add('show');return;}btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Sending...';try{await fetch('/api/auth/forgot-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});sucEl.classList.add('show');document.getElementById('forgotEmail').value='';}catch(e){errEl.textContent='Connection error — please try again';errEl.classList.add('show');}btn.disabled=false;btn.innerHTML='Send New Password';}
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const panes=['paneLogin','paneRegister','paneForgot'];for(const id of panes){const el=document.getElementById(id);if(el&&el.style.display!=='none'){if(id==='paneLogin')doLogin();if(id==='paneRegister')doRegister();if(id==='paneForgot')doForgot();break;}}});
+checkSession();
+</script>
+</body>
+</html>

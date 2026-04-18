@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile — FinRecon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#e8edf5;--surface:#f2f5fa;--white:#ffffff;--border:#dde3ee;--border2:#c8d0e0;
+  --t1:#0f172a;--t2:#475569;--t3:#94a3b8;
+  --green:#16a34a;--green-l:#dcfce7;--green-m:#22c55e;--green-d:#15803d;
+  --blue:#2563eb;--blue-l:#dbeafe;
+  --red:#dc2626;--red-l:#fee2e2;
+  --amber:#d97706;--amber-l:#fef3c7;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 20px rgba(0,0,0,.09);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.1);
+}
+html,body{min-height:100%;background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,#c8d4e0 1px,transparent 1px);background-size:28px 28px;opacity:.4;pointer-events:none;z-index:0}
+
+/* NAV */
+header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
+.header-inner{max-width:900px;margin:0 auto;padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:34px;height:34px;background:linear-gradient(135deg,var(--green),#14532d);color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600}
+.logo-name{font-size:15px;font-weight:800;color:var(--t1);letter-spacing:-.02em}
+.header-right{display:flex;align-items:center;gap:10px}
+.btn-sm{font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--t2);cursor:pointer;text-decoration:none;transition:all .15s;display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif}
+.btn-sm:hover{background:var(--bg);color:var(--t1)}
+
+/* PAGE */
+.page{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:40px 32px 100px}
+
+/* PROFILE HERO */
+.profile-hero{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:36px;box-shadow:var(--shadow-md);margin-bottom:24px;display:flex;align-items:center;gap:28px;animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.avatar-ring{position:relative;flex-shrink:0}
+.avatar{width:88px;height:88px;border-radius:20px;background:linear-gradient(135deg,var(--green),#14532d);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;letter-spacing:-.04em;box-shadow:0 4px 20px rgba(22,163,74,.25)}
+.avatar-badge{position:absolute;bottom:-6px;right:-6px;background:var(--green-m);border:3px solid var(--white);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:10px}
+.profile-info{flex:1}
+.profile-name{font-size:26px;font-weight:900;letter-spacing:-.04em;color:var(--t1);margin-bottom:4px}
+.profile-email{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--t3);margin-bottom:10px}
+.profile-badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;padding:4px 10px;border-radius:100px;letter-spacing:.05em;text-transform:uppercase}
+.badge-role{background:var(--blue-l);color:var(--blue)}
+.badge-company{background:var(--green-l);color:var(--green)}
+.badge-since{background:var(--bg);color:var(--t3);border:1px solid var(--border)}
+
+/* SECTION LAYOUT */
+.sections{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.section-full{grid-column:1/-1}
+.section-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:var(--shadow);animation:fadeUp .4s ease both}
+.section-card:nth-child(2){animation-delay:.05s}
+.section-card:nth-child(3){animation-delay:.1s}
+.section-card:nth-child(4){animation-delay:.15s}
+.section-head{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.section-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.icon-green{background:var(--green-l)}
+.icon-blue{background:var(--blue-l)}
+.icon-amber{background:var(--amber-l)}
+.icon-red{background:var(--red-l)}
+.section-title{font-size:15px;font-weight:700;color:var(--t1)}
+.section-sub{font-size:12px;color:var(--t3)}
+
+/* FORM */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--t2);margin-bottom:6px;letter-spacing:.01em}
+.field input{width:100%;background:var(--surface);border:1.5px solid var(--border2);border-radius:9px;padding:10px 14px;font-size:14px;font-family:'Inter',sans-serif;color:var(--t1);outline:none;transition:border-color .15s,box-shadow .15s}
+.field input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.1);background:var(--white)}
+.field input::placeholder{color:var(--t3)}
+.field input:disabled{opacity:.5;cursor:not-allowed}
+
+.btn-primary{width:100%;padding:11px;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Inter',sans-serif;margin-top:4px}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover:not(:disabled){background:var(--green-d);transform:translateY(-1px);box-shadow:0 4px 14px rgba(22,163,74,.28)}
+.btn-green:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-red{background:var(--red-l);color:var(--red);border:1px solid #fecaca}
+.btn-red:hover:not(:disabled){background:var(--red);color:#fff}
+
+/* FEEDBACK */
+.feedback{display:none;padding:9px 13px;border-radius:8px;font-size:13px;font-weight:500;margin-bottom:14px;align-items:center;gap:7px}
+.feedback.show{display:flex}
+.fb-error{background:var(--red-l);color:var(--red);border:1px solid #fecaca}
+.fb-success{background:var(--green-l);color:var(--green);border:1px solid #bbf7d0}
+
+/* SPINNER */
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ACTIVITY */
+.activity-list{display:flex;flex-direction:column;gap:10px}
+.activity-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.activity-row:last-child{border-bottom:none}
+.activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-green{background:var(--green-m)}
+.dot-blue{background:var(--blue)}
+.dot-amber{background:var(--amber)}
+.activity-label{font-size:13px;color:var(--t1);flex:1}
+.activity-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3)}
+
+/* DANGER */
+.danger-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+.danger-row:last-child{border-bottom:none}
+.danger-label{font-size:13px;font-weight:600;color:var(--t1)}
+.danger-sub{font-size:12px;color:var(--t3);margin-top:2px}
+
+/* FOOTER */
+.footer{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-top:1px solid var(--border);text-align:center;padding:10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);z-index:99}
+
+@media(max-width:700px){.sections{grid-template-columns:1fr}.profile-hero{flex-direction:column;text-align:center}.page{padding:24px 16px 80px}.header-inner{padding:0 16px}}
+</style>
+<script src="/static/sidebar.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="/dashboard" class="logo">
+      <div class="logo-mark">FR</div>
+      <div class="logo-name">FinRecon</div>
+    </a>
+    <div class="header-right">
+      <a href="/dashboard" class="btn-sm">← Dashboard</a>
+      <button class="btn-sm" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- PROFILE HERO -->
+  <div class="profile-hero">
+    <div class="avatar-ring">
+      <div class="avatar" id="avatarEl">?</div>
+      <div class="avatar-badge">✓</div>
+    </div>
+    <div class="profile-info">
+      <div class="profile-name" id="heroName">Loading...</div>
+      <div class="profile-email" id="heroEmail">—</div>
+      <div class="profile-badges">
+        <span class="badge badge-role" id="heroRole">—</span>
+        <span class="badge badge-company" id="heroCompany" style="display:none">—</span>
+        <span class="badge badge-since" id="heroSince">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sections">
+
+    <!-- UPDATE NAME -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-icon icon-green">✏️</div>
+        <div>
+          <div class="section-title">Display Name</div>
+          <div class="section-sub">How your name appears to others</div>
+        </div>
+      </div>
+      <div class="feedback fb-error" id="nameError"></div>
+      <div class="feedback fb-success" id="nameSuccess">✓ Name updated successfully</div>
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="newName" placeholder="Your full name">
+      </div>
+      <button class="btn-primary btn-green" id="nameBtn" onclick="updateName()">Update Name</button>
+    </div>
+
+    <!-- CHANGE EMAIL -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-icon icon-blue">📧</div>
+        <div>
+          <div class="section-title">Email Address</div>
+          <div class="section-sub">Used for login and notifications</div>
+        </div>
+      </div>
+      <div class="feedback fb-error" id="emailError"></div>
+      <div class="feedback fb-success" id="emailSuccess">✓ Email updated — sign in again with new address</div>
+      <div class="field">
+        <label>New Email Address</label>
+        <input type="email" id="newEmail" placeholder="new@company.com">
+      </div>
+      <div class="field">
+        <label>Confirm with Password</label>
+        <input type="password" id="emailPassword" placeholder="Your current password">
+      </div>
+      <button class="btn-primary btn-green" id="emailBtn" onclick="updateEmail()">Update Email</button>
+    </div>
+
+    <!-- CHANGE PASSWORD -->
+    <div class="section-card section-full">
+      <div class="section-head">
+        <div class="section-icon icon-amber">🔑</div>
+        <div>
+          <div class="section-title">Change Password</div>
+          <div class="section-sub">Must be at least 8 characters</div>
+        </div>
+      </div>
+      <div class="feedback fb-error" id="pwError"></div>
+      <div class="feedback fb-success" id="pwSuccess">✓ Password changed successfully</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+        <div class="field" style="margin:0">
+          <label>Current Password</label>
+          <input type="password" id="oldPw" placeholder="••••••••">
+        </div>
+        <div class="field" style="margin:0">
+          <label>New Password</label>
+          <input type="password" id="newPw" placeholder="Min. 8 characters">
+        </div>
+        <div class="field" style="margin:0">
+          <label>Confirm New Password</label>
+          <input type="password" id="confirmPw" placeholder="Repeat new password">
+        </div>
+      </div>
+      <button class="btn-primary btn-green" id="pwBtn" onclick="changePassword()" style="margin-top:14px">Change Password</button>
+    </div>
+
+    <!-- ACCOUNT INFO -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-icon icon-green">🏢</div>
+        <div>
+          <div class="section-title">Account Details</div>
+          <div class="section-sub">Your workspace information</div>
+        </div>
+      </div>
+      <div class="activity-list" id="accountDetails">
+        <div class="activity-row">
+          <div class="activity-dot dot-green"></div>
+          <div class="activity-label">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSION INFO -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-icon icon-blue">🔐</div>
+        <div>
+          <div class="section-title">Session & Security</div>
+          <div class="section-sub">Active login information</div>
+        </div>
+      </div>
+      <div class="activity-list" id="sessionInfo">
+        <div class="activity-row">
+          <div class="activity-dot dot-blue"></div>
+          <div class="activity-label">Session active</div>
+          <div class="activity-time" id="sessionTime">—</div>
+        </div>
+        <div class="activity-row">
+          <div class="activity-dot dot-amber"></div>
+          <div class="activity-label">Session expires in</div>
+          <div class="activity-time">12 hours</div>
+        </div>
+      </div>
+      <button class="btn-primary btn-red" style="margin-top:16px" onclick="doLogout()">Sign Out of All Devices</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">© 2026 FinRecon &nbsp;·&nbsp; Proprietary &amp; Confidential</div>
+
+<script>
+const API = '';
+let currentUser = null;
+
+async function loadUser() {
+  try {
+    const res = await fetch(`${API}/api/auth/me`);
+    if (!res.ok) { window.location.href = '/login'; return; }
+    const u = await res.json();
+    currentUser = u;
+
+    // Avatar initials
+    const initials = u.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    document.getElementById('avatarEl').textContent = initials;
+    document.getElementById('heroName').textContent = u.name;
+    document.getElementById('heroEmail').textContent = u.email;
+
+    // Role badge
+    const roleLabels = {
+      super_admin: 'Super Admin', company_admin: 'Admin',
+      sub_admin: 'Sub Admin', ca: 'CA', viewer: 'Viewer'
+    };
+    document.getElementById('heroRole').textContent = roleLabels[u.role] || u.role;
+
+    if (u.company_name) {
+      const cb = document.getElementById('heroCompany');
+      cb.textContent = u.company_name;
+      cb.style.display = 'inline-flex';
+    }
+
+    // Since badge (we don't have created_at in /me — approximate)
+    document.getElementById('heroSince').textContent = 'Active session';
+
+    // Pre-fill name
+    document.getElementById('newName').value = u.name;
+    document.getElementById('newEmail').value = u.email;
+
+    // Account details
+    const det = document.getElementById('accountDetails');
+    det.innerHTML = `
+      <div class="activity-row">
+        <div class="activity-dot dot-green"></div>
+        <div class="activity-label">Email</div>
+        <div class="activity-time" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t2)">${u.email}</div>
+      </div>
+      <div class="activity-row">
+        <div class="activity-dot dot-blue"></div>
+        <div class="activity-label">Role</div>
+        <div class="activity-time">${roleLabels[u.role] || u.role}</div>
+      </div>
+      <div class="activity-row">
+        <div class="activity-dot ${u.company_name ? 'dot-green' : 'dot-amber'}"></div>
+        <div class="activity-label">Workspace</div>
+        <div class="activity-time">${u.company_name || 'System'}</div>
+      </div>
+      <div class="activity-row">
+        <div class="activity-dot dot-green"></div>
+        <div class="activity-label">User ID</div>
+        <div class="activity-time">#${u.id}</div>
+      </div>
+    `;
+
+    document.getElementById('sessionTime').textContent = new Date().toLocaleTimeString('en-IN');
+  } catch(e) {
+    window.location.href = '/login';
+  }
+}
+
+function _setLoading(btnId, loading, label) {
+  const btn = document.getElementById(btnId);
+  btn.disabled = loading;
+  btn.innerHTML = loading ? '<span class="spinner"></span> Saving...' : label;
+}
+
+function _showFeedback(errId, sucId, isError, msg) {
+  const e = document.getElementById(errId);
+  const s = document.getElementById(sucId);
+  e.classList.remove('show'); s.classList.remove('show');
+  if (isError) { e.textContent = '⚠ ' + msg; e.classList.add('show'); }
+  else { s.classList.add('show'); }
+  setTimeout(() => { e.classList.remove('show'); s.classList.remove('show'); }, 4000);
+}
+
+async function updateName() {
+  const name = document.getElementById('newName').value.trim();
+  if (!name) return;
+  _setLoading('nameBtn', true, 'Update Name');
+  try {
+    const res = await fetch(`${API}/api/auth/profile/name`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({name})
+    });
+    if (res.ok) {
+      document.getElementById('heroName').textContent = name;
+      const initials = name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+      document.getElementById('avatarEl').textContent = initials;
+      _showFeedback('nameError','nameSuccess',false);
+    } else {
+      const err = await res.json();
+      _showFeedback('nameError','nameSuccess',true, err.detail || 'Update failed');
+    }
+  } catch(e) { _showFeedback('nameError','nameSuccess',true,'Connection error'); }
+  _setLoading('nameBtn', false, 'Update Name');
+}
+
+async function updateEmail() {
+  const newEmail = document.getElementById('newEmail').value.trim();
+  const password = document.getElementById('emailPassword').value;
+  if (!newEmail || !password) { _showFeedback('emailError','emailSuccess',true,'All fields required'); return; }
+  _setLoading('emailBtn', true, 'Update Email');
+  try {
+    const res = await fetch(`${API}/api/auth/profile/email`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({new_email: newEmail, password})
+    });
+    if (res.ok) {
+      document.getElementById('emailPassword').value = '';
+      document.getElementById('heroEmail').textContent = newEmail;
+      _showFeedback('emailError','emailSuccess',false);
+      // Sign out after email change
+      setTimeout(() => doLogout(), 3000);
+    } else {
+      const err = await res.json();
+      _showFeedback('emailError','emailSuccess',true, err.detail || 'Update failed');
+    }
+  } catch(e) { _showFeedback('emailError','emailSuccess',true,'Connection error'); }
+  _setLoading('emailBtn', false, 'Update Email');
+}
+
+async function changePassword() {
+  const oldPw = document.getElementById('oldPw').value;
+  const newPw = document.getElementById('newPw').value;
+  const confirmPw = document.getElementById('confirmPw').value;
+  if (!oldPw || !newPw || !confirmPw) { _showFeedback('pwError','pwSuccess',true,'All fields required'); return; }
+  if (newPw !== confirmPw) { _showFeedback('pwError','pwSuccess',true,'New passwords do not match'); return; }
+  if (newPw.length < 8) { _showFeedback('pwError','pwSuccess',true,'Password must be at least 8 characters'); return; }
+  _setLoading('pwBtn', true, 'Change Password');
+  try {
+    const res = await fetch(`${API}/api/auth/profile/password`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({old_password: oldPw, new_password: newPw})
+    });
+    if (res.ok) {
+      document.getElementById('oldPw').value = '';
+      document.getElementById('newPw').value = '';
+      document.getElementById('confirmPw').value = '';
+      _showFeedback('pwError','pwSuccess',false);
+    } else {
+      const err = await res.json();
+      _showFeedback('pwError','pwSuccess',true, err.detail || 'Change failed');
+    }
+  } catch(e) { _showFeedback('pwError','pwSuccess',true,'Connection error'); }
+  _setLoading('pwBtn', false, 'Change Password');
+}
+
+async function doLogout() {
+  await fetch(`${API}/api/auth/logout`, {method:'POST'}).catch(()=>{});
+  window.location.href = '/login';
+}
+
+loadUser();
+
+// ── Idle session timeout (30 min sliding window) ─────────────────────────────
+(function(){
+  let _t=null;
+  const IDLE=30*60*1000;
+  function reset(){
+    clearTimeout(_t);
+    _t=setTimeout(()=>{
+      if(confirm('Your session will expire due to inactivity. Click OK to stay logged in.')){
+        fetch('/api/auth/me').catch(()=>{});reset();
+      }else{
+        fetch('/api/auth/logout',{method:'POST'}).finally(()=>{window.location.href='/login';});
+      }
+    },IDLE-60000);
+  }
+  ['click','keydown','mousemove','touchstart'].forEach(e=>document.addEventListener(e,reset,{passive:true}));
+  reset();
+})();
+</script>
+</body>
+</html>

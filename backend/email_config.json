@@ -1,0 +1,8 @@
+{
+  "smtp_host": "smtp.gmail.com",
+  "smtp_port": 587,
+  "sender_email": "your-noreply@gmail.com",
+  "sender_name": "FinRecon",
+  "app_password": "your-gmail-app-password-here",
+  "enabled": false
+}

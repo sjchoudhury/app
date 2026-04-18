@@ -1,0 +1,9 @@
+fastapi==0.110.1
+uvicorn==0.25.0
+python-multipart==0.0.22
+pandas==2.2.0
+openpyxl==3.1.2
+pydantic==2.5.0
+starlette==0.37.2
+pdfplumber>=0.10.0
+rapidfuzz>=3.6.1
